@@ -1,4 +1,5 @@
 import type { 
+  RegisteredUser,
   SSOSession, 
   SMCompetency, 
   POCompetency, 
@@ -10,6 +11,57 @@ import type {
   CFDDataPoint,
   AIToolPrompt
 } from '../types';
+
+export const INITIAL_REGISTERED_USERS: RegisteredUser[] = [
+  {
+    id: 'usr_sm_1',
+    name: 'Sarah Jenkins',
+    email: 'sarah.jenkins@enterprise-agile.io',
+    role: 'scrum-master',
+    title: 'Senior Agile Coach & Lead Scrum Master',
+    organization: 'FinTech Digital Transformation Stream',
+    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
+    defaultProvider: 'okta',
+    mfaCode: '123456',
+    mfaMethod: 'totp'
+  },
+  {
+    id: 'usr_po_1',
+    name: 'Marcus Vance',
+    email: 'marcus.vance@enterprise-agile.io',
+    role: 'product-owner',
+    title: 'Principal Product Owner - Checkout & Payments',
+    organization: 'FinTech Digital Transformation Stream',
+    avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80',
+    defaultProvider: 'atlassian',
+    mfaCode: '654321',
+    mfaMethod: 'totp'
+  },
+  {
+    id: 'usr_sm_2',
+    name: 'Elena Rostova',
+    email: 'elena.rostova@enterprise-agile.io',
+    role: 'scrum-master',
+    title: 'Enterprise Kanban & Scrumban Facilitator',
+    organization: 'Mobile Banking Core Infrastructure',
+    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
+    defaultProvider: 'azure',
+    mfaCode: '888999',
+    mfaMethod: 'sms'
+  },
+  {
+    id: 'usr_po_2',
+    name: 'David Chen',
+    email: 'david.chen@enterprise-agile.io',
+    role: 'product-owner',
+    title: 'Senior Product Manager - Platform Services',
+    organization: 'Cloud Architecture & Open API Stream',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+    defaultProvider: 'google',
+    mfaCode: '777111',
+    mfaMethod: 'authenticator-push'
+  }
+];
 
 export const UNAUTHENTICATED_SESSION: SSOSession = {
   isAuthenticated: false,
@@ -32,91 +84,6 @@ export const UNAUTHENTICATED_SESSION: SSOSession = {
     sessionIndex: '',
     authnInstant: '',
     attributes: {}
-  }
-};
-
-export const PRECONFIGURED_USERS = [
-  {
-    key: 'sarah.jenkins@enterprise-agile.io:scrum-master',
-    email: 'sarah.jenkins@enterprise-agile.io',
-    name: 'Sarah Jenkins',
-    role: 'scrum-master' as const,
-    title: 'Senior Agile Coach & Scrum Master',
-    organization: 'FinTech Digital Transformation Hub',
-    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
-    defaultProvider: 'okta' as const
-  },
-  {
-    key: 'marcus.vance@enterprise-agile.io:product-owner',
-    email: 'marcus.vance@enterprise-agile.io',
-    name: 'Marcus Vance',
-    role: 'product-owner' as const,
-    title: 'Principal Product Owner - Payments Stream',
-    organization: 'FinTech Digital Transformation Hub',
-    avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80',
-    defaultProvider: 'atlassian' as const
-  }
-];
-
-export const MOCK_SM_SESSION: SSOSession = {
-  isAuthenticated: true,
-  mfaVerified: true,
-  mfaMethod: 'totp',
-  user: {
-    id: 'usr_sm_9921',
-    name: 'Sarah Jenkins',
-    email: 'sarah.jenkins@enterprise-agile.io',
-    role: 'scrum-master',
-    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
-    organization: 'FinTech Digital Transformation Hub',
-    title: 'Senior Agile Coach & Scrum Master'
-  },
-  provider: 'okta',
-  token: 'eyJhbGciOiJSUzI1NiIsImtpZCI6Im9rdGEtYXV0aC05OTIxIn0.eyJzdWIiOiJzYXJhaC5qZW5raW5zIiwiaXNzIjoiaHR0cHM6Ly9hdXRoLmVudGVycHJpc2Uub2t0YS5jb20iLCJyb2xlcyI6WyJBY2NvcmRpb25fU00iLCJBZ2lsZV9Db2FjaCJdfQ',
-  expiresAt: new Date(Date.now() + 86400000).toISOString(),
-  samlAssertion: {
-    issuer: 'https://okta.enterprise-agile.io/app/exk9921',
-    nameID: 'sarah.jenkins@enterprise-agile.io',
-    sessionIndex: '_okta_session_88301293',
-    authnInstant: new Date().toISOString(),
-    attributes: {
-      'User.FirstName': 'Sarah',
-      'User.LastName': 'Jenkins',
-      'User.Department': 'Agile Center of Excellence',
-      'User.Role': 'Scrum Master',
-      'SecurityGroup': 'AgilePractitioners-Prod'
-    }
-  }
-};
-
-export const MOCK_PO_SESSION: SSOSession = {
-  isAuthenticated: true,
-  mfaVerified: true,
-  mfaMethod: 'totp',
-  user: {
-    id: 'usr_po_4412',
-    name: 'Marcus Vance',
-    email: 'marcus.vance@enterprise-agile.io',
-    role: 'product-owner',
-    avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80',
-    organization: 'FinTech Digital Transformation Hub',
-    title: 'Principal Product Owner - Payments Stream'
-  },
-  provider: 'atlassian',
-  token: 'eyJhbGciOiJSUzI1NiIsImtpZCI6ImF0bGFzc2lhbi1pZD00NDEyIn0.eyJzdWIiOiJtYXJjdXMudmFuY2UiLCJpc3MiOiJodHRwczovL2lkLmF0bGFzc2lhbi5jb20iLCJyb2xlcyI6WyJQT19MRUFEX1BBWU1FTlRTIl19',
-  expiresAt: new Date(Date.now() + 86400000).toISOString(),
-  samlAssertion: {
-    issuer: 'https://id.atlassian.com/auth/sso/saml',
-    nameID: 'marcus.vance@enterprise-agile.io',
-    sessionIndex: '_atlassian_session_110294',
-    authnInstant: new Date().toISOString(),
-    attributes: {
-      'User.FirstName': 'Marcus',
-      'User.LastName': 'Vance',
-      'User.Department': 'Product Strategy',
-      'User.Role': 'Product Owner',
-      'SecurityGroup': 'ProductOwners-Prod'
-    }
   }
 };
 

@@ -3,6 +3,7 @@ import type {
   SSOSession, 
   UserRole, 
   SSOProvider,
+  RegisteredUser,
   SMCompetency, 
   POCompetency, 
   AssessmentResult, 
@@ -12,6 +13,7 @@ import type {
 } from '../types';
 import { 
   UNAUTHENTICATED_SESSION,
+  INITIAL_REGISTERED_USERS,
   INITIAL_SM_COMPETENCY, 
   INITIAL_PO_COMPETENCY, 
   MOCK_JIRA_CONFIG, 
@@ -24,6 +26,7 @@ interface AppContextType {
   session: SSOSession;
   activeRole: UserRole;
   activeTab: NavigationTab;
+  registeredUsers: RegisteredUser[];
   smCompetency: SMCompetency;
   poCompetency: POCompetency;
   assessmentResults: AssessmentResult[];
@@ -33,14 +36,8 @@ interface AppContextType {
   
   // Actions
   setActiveTab: (tab: NavigationTab) => void;
-  loginWithSSO: (details: {
-    name: string;
-    email: string;
-    role: UserRole;
-    organization: string;
-    provider: SSOProvider;
-    mfaMethod: 'totp' | 'sms' | 'authenticator-push';
-  }) => void;
+  registerNewUser: (newUser: Omit<RegisteredUser, 'id'>) => RegisteredUser;
+  loginWithUser: (user: RegisteredUser, provider?: SSOProvider, mfaMethod?: 'totp' | 'sms' | 'authenticator-push') => void;
   verifyMFA: (code: string) => boolean;
   logout: () => void;
   submitAssessmentResult: (result: AssessmentResult) => void;
@@ -53,6 +50,11 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [registeredUsers, setRegisteredUsers] = useState<RegisteredUser[]>(() => {
+    const saved = localStorage.getItem('agile_pulse_registered_users');
+    return saved ? JSON.parse(saved) : INITIAL_REGISTERED_USERS;
+  });
+
   const [session, setSession] = useState<SSOSession>(() => {
     const saved = localStorage.getItem('agile_pulse_session');
     return saved ? JSON.parse(saved) : UNAUTHENTICATED_SESSION;
@@ -91,6 +93,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   useEffect(() => {
+    localStorage.setItem('agile_pulse_registered_users', JSON.stringify(registeredUsers));
+  }, [registeredUsers]);
+
+  useEffect(() => {
     localStorage.setItem('agile_pulse_session', JSON.stringify(session));
   }, [session]);
 
@@ -120,46 +126,51 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const activeRole = session.user.role || 'scrum-master';
 
-  const loginWithSSO = (details: {
-    name: string;
-    email: string;
-    role: UserRole;
-    organization: string;
-    provider: SSOProvider;
-    mfaMethod: 'totp' | 'sms' | 'authenticator-push';
-  }) => {
-    const avatar = details.role === 'scrum-master'
-      ? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80'
-      : 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80';
+  const registerNewUser = (newUserDetails: Omit<RegisteredUser, 'id'>): RegisteredUser => {
+    const created: RegisteredUser = {
+      ...newUserDetails,
+      id: `usr_${newUserDetails.role}_${Date.now()}`
+    };
+    setRegisteredUsers(prev => [created, ...prev]);
+    return created;
+  };
+
+  const loginWithUser = (
+    user: RegisteredUser, 
+    provider?: SSOProvider, 
+    mfaMethod?: 'totp' | 'sms' | 'authenticator-push'
+  ) => {
+    const chosenProvider = provider || user.defaultProvider || 'okta';
+    const chosenMfaMethod = mfaMethod || user.mfaMethod || 'totp';
 
     const newSession: SSOSession = {
       isAuthenticated: false,
       mfaVerified: false,
-      mfaMethod: details.mfaMethod,
+      mfaMethod: chosenMfaMethod,
       user: {
-        id: `usr_${details.role}_${Math.floor(Math.random()*9000+1000)}`,
-        name: details.name,
-        email: details.email,
-        role: details.role,
-        avatar,
-        organization: details.organization || 'Enterprise Agile Hub',
-        title: details.role === 'scrum-master' ? 'Scrum Master & Agile Coach' : 'Product Owner'
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        avatar: user.avatar,
+        organization: user.organization,
+        title: user.title
       },
-      provider: details.provider,
-      token: `eyJhbGciOiJSUzI1NiIsImtpZCI6Ii${details.provider}-auth-${Math.floor(Math.random()*9000+1000)}` + 
-             `.eyJzdWIiOiI${details.email}"` + 
+      provider: chosenProvider,
+      token: `eyJhbGciOiJSUzI1NiIsImtpZCI6Ii${chosenProvider}-auth-${Math.floor(Math.random()*9000+1000)}` + 
+             `.eyJzdWIiOiI${user.email}"` + 
              `.${Math.random().toString(36).substring(2)}`,
       expiresAt: new Date(Date.now() + 86400000).toISOString(),
       samlAssertion: {
-        issuer: `https://${details.provider}.enterprise-agile.io/saml2/sso`,
-        nameID: details.email,
+        issuer: `https://${chosenProvider}.enterprise-agile.io/saml2/sso`,
+        nameID: user.email,
         sessionIndex: `_saml_sess_${Date.now()}`,
         authnInstant: new Date().toISOString(),
         attributes: {
-          'User.FirstName': details.name.split(' ')[0] || 'User',
-          'User.LastName': details.name.split(' ')[1] || 'Agile',
-          'User.Role': details.role,
-          'User.Organization': details.organization,
+          'User.FirstName': user.name.split(' ')[0] || 'User',
+          'User.LastName': user.name.split(' ')[1] || 'Agile',
+          'User.Role': user.role,
+          'User.Organization': user.organization,
           'Jira.Access': 'FullAdmin'
         }
       }
@@ -232,6 +243,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         session,
         activeRole,
         activeTab,
+        registeredUsers,
         smCompetency,
         poCompetency,
         assessmentResults,
@@ -239,7 +251,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         jiraConfig,
         jiraIssues,
         setActiveTab,
-        loginWithSSO,
+        registerNewUser,
+        loginWithUser,
         verifyMFA,
         logout,
         submitAssessmentResult,

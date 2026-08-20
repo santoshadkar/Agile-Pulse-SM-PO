@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 
 export const SSOPortal: React.FC = () => {
-  const { session, loginWithSSO, logout } = useApp();
+  const { session, loginWithUser, logout } = useApp();
   const [copiedToken, setCopiedToken] = useState(false);
   const [copiedSaml, setCopiedSaml] = useState(false);
   const [selectedIdP, setSelectedIdP] = useState<SSOProvider>(session.provider);
@@ -32,14 +32,18 @@ export const SSOPortal: React.FC = () => {
 
   const handleSwitchIdP = (provider: SSOProvider) => {
     setSelectedIdP(provider);
-    loginWithSSO({
+    loginWithUser({
+      id: session.user.id,
       name: session.user.name,
       email: session.user.email,
       role: session.user.role,
+      title: session.user.title,
       organization: session.user.organization,
-      provider: provider,
+      avatar: session.user.avatar,
+      defaultProvider: provider,
+      mfaCode: '123456',
       mfaMethod: session.mfaMethod || 'totp'
-    });
+    }, provider, session.mfaMethod);
   };
 
   const copyToClipboard = (text: string, type: 'token' | 'saml') => {

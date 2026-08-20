@@ -2,6 +2,19 @@ export type UserRole = 'scrum-master' | 'product-owner';
 
 export type SSOProvider = 'okta' | 'azure' | 'atlassian' | 'google' | 'custom-saml';
 
+export interface RegisteredUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  title: string;
+  organization: string;
+  avatar: string;
+  defaultProvider: SSOProvider;
+  mfaCode: string;
+  mfaMethod: 'totp' | 'sms' | 'authenticator-push';
+}
+
 export interface SSOSession {
   isAuthenticated: boolean;
   mfaVerified: boolean;
