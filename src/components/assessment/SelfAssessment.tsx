@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import type { FrameworkDomain, AssessmentResult } from '../../types';
-import { FORTY_ASSESSMENT_QUESTIONS, DOMAIN_METADATA } from '../../data/assessmentBank';
+import { DOMAIN_METADATA } from '../../data/assessmentBank';
+import { GET_ROLE_ASSESSMENT_QUESTIONS } from '../../data/roleAssessmentBanks';
 import { KNOWLEDGE_HUB_RESOURCES } from '../../data/knowledgeHubData';
 import confetti from 'canvas-confetti';
 import { 
@@ -38,11 +39,14 @@ export const SelfAssessment: React.FC = () => {
   const [isTestCompleted, setIsTestCompleted] = useState(false);
   const [latestResult, setLatestResult] = useState<AssessmentResult | null>(null);
 
-  const filteredQuestions = selectedDomainFilter === 'all'
-    ? FORTY_ASSESSMENT_QUESTIONS
-    : FORTY_ASSESSMENT_QUESTIONS.filter(q => q.domain === selectedDomainFilter);
+  // Load 40 distinct questions for activeRole
+  const roleQuestions = GET_ROLE_ASSESSMENT_QUESTIONS(activeRole);
 
-  const currentQ = filteredQuestions[currentQuestionIndex] || FORTY_ASSESSMENT_QUESTIONS[0];
+  const filteredQuestions = selectedDomainFilter === 'all'
+    ? roleQuestions
+    : roleQuestions.filter(q => q.domain === selectedDomainFilter);
+
+  const currentQ = filteredQuestions[currentQuestionIndex] || roleQuestions[0];
 
   const handleOptionSelect = (questionId: string, optionIndex: number) => {
     if (userAnswers[questionId] !== undefined) return;
@@ -111,49 +115,39 @@ export const SelfAssessment: React.FC = () => {
       .filter(([_, score]) => score < 75)
       .map(([dom, _]) => dom);
 
-    // Tailored Recommendations
     const recommendations: string[] = [];
-    if (finalDomainScores['scrum-framework'] < 75) {
-      recommendations.push('Re-visit the official Scrum Guide 2020 to reinforce Definition of Done and Developers\' self-management boundaries.');
-    }
-    if (finalDomainScores['kanban-flow'] < 75) {
-      recommendations.push('Study Daniel Vacanti\'s Actionable Agile Metrics to establish explicit WIP limits and Cycle Time SLA percentiles.');
-    }
-    if (finalDomainScores['product-ownership'] < 75) {
-      recommendations.push('Adopt BDD Gherkin syntax (Given/When/Then) and INVEST criteria during Backlog Refinement sessions.');
-    }
-    if (finalDomainScores['product-strategy'] < 75) {
-      recommendations.push('Shift roadmap focus from output feature dates to outcome-based "Now / Next / Later" horizons tied to business OKRs.');
-    }
-    if (finalDomainScores['ai-augmented-agile'] < 75) {
-      recommendations.push('Practice prompt engineering in the AI Tools Studio to automate Gherkin story generation and retrospective facilitators.');
+    if (activeRole === 'scrum-master') {
+      recommendations.push('Re-visit official Scrum Guide 2020 to protect Developer self-management boundaries.');
+      recommendations.push('Establish WIP limits and track Cumulative Flow Diagrams (CFD) in Jira Hub.');
+    } else if (activeRole === 'product-owner') {
+      recommendations.push('Adopt BDD Gherkin syntax (Given/When/Then) and INVEST criteria during refinement.');
+      recommendations.push('Use WSJF (Cost of Delay ÷ Job Size) transparently to resolve VP prioritization battles.');
+    } else {
+      recommendations.push('Shift roadmap focus from output feature dates to outcome-based "Now / Next / Later" horizons.');
+      recommendations.push('Optimize PLG user onboarding funnels before scaling new enterprise modules.');
     }
 
-    if (recommendations.length === 0) {
-      recommendations.push('Outstanding performance! Focus on mentoring junior practitioners and driving cross-train SAFe PI alignment.');
-    }
-
-    // 30-60-90 Day Personal Learning Roadmap
     const roadmap = {
       day30: [
-        'Complete deep-dive reading on foundational Framework Guides in the Knowledge Hub.',
-        'Eliminate anti-patterns during Sprint Planning & Daily Standup by enforcing timeboxes.',
-        'Practice 5 scenario arena exercises on mid-sprint scope changes.'
+        `Complete deep-dive reading on ${activeRole.replace('-', ' ')} Literature in Knowledge Hub.`,
+        'Eliminate anti-patterns during sprint events by protecting timeboxes.',
+        'Practice 5 AI Scenario Arena exercises on mid-sprint trade-offs.'
       ],
       day60: [
-        'Establish visual WIP limits and track Cumulative Flow Diagrams (CFD) in Jira Hub.',
-        'Facilitate multi-theme Retrospectives (Sailboat, Starfish, Racecar) with team.',
-        'Implement INVEST quality checks on top 2 sprints of Product Backlog.'
+        'Establish visual WIP limits and track Cycle Time 85th percentile SLAs.',
+        'Facilitate multi-theme Retrospectives (Sailboat, Racecar) or WSJF matrix sessions.',
+        'Maintain 2 sprints of "Ready" backlog items with INVEST quality verification.'
       ],
       day90: [
         'Drive SAFe PI Planning dependency mapping and ROAM risk categorization.',
         'Integrate AI prompt workflows into weekly refinement and OKR outcome reviews.',
-        'Publish squad flow metric SLAs (85th percentile Cycle Time).'
+        'Publish squad flow metric SLAs and unit economics CAC:LTV performance.'
       ]
     };
 
     const result: AssessmentResult = {
       date: new Date().toLocaleDateString(),
+      role: activeRole,
       domainScores: finalDomainScores,
       overallScore: overallPct,
       passedDomains,
@@ -206,16 +200,21 @@ export const SelfAssessment: React.FC = () => {
               <Award className="w-7 h-7" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white">40-Question 8-Dimension Self-Assessment & Scorecard</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-xl font-bold text-white">40-Question Assessment Suite ({activeRole.toUpperCase().replace('-', ' ')})</h2>
+                <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                  Role-Specific Question Bank
+                </span>
+              </div>
               <p className="text-xs text-slate-400 mt-1">
-                Evaluates mastery across Scrum 2020, Agile Principles, Kanban, Scrumban, SAFe Scaling, Product Ownership, Product Strategy & AI-Augmented Agile
+                40 distinct scenario-based questions tailored specifically for {activeRole.replace('-', ' ')}s across 8 dimensions
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <span className="px-3 py-1 text-xs rounded-full bg-slate-900 text-amber-400 border border-amber-500/30 font-semibold">
-              40 Questions • 8 Dimensions
+              40 Questions • {activeRole.toUpperCase()}
             </span>
           </div>
         </div>
@@ -231,7 +230,7 @@ export const SelfAssessment: React.FC = () => {
               : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
           }`}
         >
-          All 8 Dimensions ({FORTY_ASSESSMENT_QUESTIONS.length})
+          All 8 Dimensions ({roleQuestions.length})
         </button>
         {allDomainsKeys.map(dom => (
           <button
@@ -271,7 +270,7 @@ export const SelfAssessment: React.FC = () => {
           <div className="p-4 bg-slate-900/90 rounded-xl border border-slate-800 space-y-2">
             <div className="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
               <BrainCircuit className="w-3.5 h-3.5" />
-              Real-World Scenario Challenge
+              Real-World Scenario Challenge ({activeRole.toUpperCase()})
             </div>
             <p className="text-xs text-slate-300 italic leading-relaxed">{currentQ.scenario}</p>
           </div>
@@ -338,21 +337,21 @@ export const SelfAssessment: React.FC = () => {
                 onClick={handleNextQuestion}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all"
               >
-                <span>{currentQuestionIndex < filteredQuestions.length - 1 ? 'Next Scenario' : 'Reveal My Scorecard & Roadmap'}</span>
+                <span>{currentQuestionIndex < filteredQuestions.length - 1 ? 'Next Scenario' : 'Reveal My Role Scorecard & Roadmap'}</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           )}
         </div>
       ) : (
-        /* SCORE REVELATION, RECOMMENDATIONS & 30-60-90 DAY ROADMAP */
+        /* SCORE REVELATION & 30-60-90 DAY ROADMAP */
         <div className="space-y-6 animate-fadeIn">
-          {/* Main Score Revelation Banner */}
+          {/* Main Score Banner */}
           <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-amber-500/50 bg-gradient-to-r from-amber-950/50 via-slate-900 to-indigo-950/50 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2 text-center md:text-left">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold uppercase">
                 <Award className="w-4 h-4" />
-                ASSESSMENT SCORE REVEALED
+                {activeRole.toUpperCase()} SCORECARD REVEALED
               </div>
               <h3 className="text-3xl font-extrabold text-white">
                 Practitioner Mastery Score: <span className="text-amber-400">{latestResult?.overallScore}%</span>
@@ -360,10 +359,10 @@ export const SelfAssessment: React.FC = () => {
               <p className="text-xs text-slate-300 max-w-xl leading-relaxed">
                 Role Context: <strong className="text-white capitalize">{activeRole}</strong>. 
                 {latestResult?.overallScore && latestResult.overallScore >= 80
-                  ? ' 🌟 Master Level Practitioner! You demonstrate strong empirical control and strategic product alignment.'
+                  ? ` 🌟 Master Level ${activeRole.replace('-', ' ')}! You demonstrate strong empirical control and strategic product alignment.`
                   : latestResult?.overallScore && latestResult.overallScore >= 60
-                  ? ' 🚀 Intermediate Level Practitioner. You possess solid foundations with targeted growth opportunities.'
-                  : ' 🌱 Foundational Level. Follow your recommended 30-60-90 day learning roadmap below.'}
+                  ? ` 🚀 Intermediate Level ${activeRole.replace('-', ' ')}. You possess solid foundations with targeted growth opportunities.`
+                  : ` 🌱 Foundational Level ${activeRole.replace('-', ' ')}. Follow your recommended 30-60-90 day learning roadmap below.`}
               </p>
             </div>
 
@@ -387,7 +386,7 @@ export const SelfAssessment: React.FC = () => {
             <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-4">
               <h4 className="text-sm font-bold text-white flex items-center gap-2">
                 <Target className="w-4 h-4 text-amber-400" />
-                8-Dimension Competency Spider Profile
+                8-Dimension Competency Spider Profile ({activeRole.toUpperCase()})
               </h4>
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -419,7 +418,7 @@ export const SelfAssessment: React.FC = () => {
                   const domKey = key as FrameworkDomain;
                   const label = DOMAIN_METADATA[domKey];
                   const matchedResource = KNOWLEDGE_HUB_RESOURCES.find(r => 
-                    r.keyTopics.some(t => t.toLowerCase().includes(domKey.split('-')[0]))
+                    r.role === activeRole && r.keyTopics.some(t => t.toLowerCase().includes(domKey.split('-')[0]))
                   ) || KNOWLEDGE_HUB_RESOURCES[0];
 
                   return (
@@ -475,7 +474,7 @@ export const SelfAssessment: React.FC = () => {
             {/* Recommendations */}
             <div className="p-4 bg-indigo-950/20 rounded-2xl border border-indigo-500/30 space-y-2">
               <span className="text-xs font-bold text-amber-400 uppercase tracking-wider block">
-                Expert Practitioner Recommendations:
+                Role Expert Recommendations:
               </span>
               <ul className="space-y-1.5 text-xs text-slate-300 list-disc list-inside">
                 {latestResult?.recommendations.map((rec, idx) => (

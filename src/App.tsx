@@ -8,6 +8,8 @@ import { PMDashboard } from './components/product-manager/PMDashboard';
 import { SelfAssessment } from './components/assessment/SelfAssessment';
 import { ScenarioArena } from './components/scenario-arena/ScenarioArena';
 import { AIToolsStudio } from './components/ai-studio/AIToolsStudio';
+import { AgileDictionary } from './components/dictionary/AgileDictionary';
+import { LiveAIAssistant } from './components/assistant/LiveAIAssistant';
 import { JiraHub } from './components/jira/JiraHub';
 
 const MainPortalView: React.FC = () => {
@@ -29,6 +31,10 @@ const MainPortalView: React.FC = () => {
         return <ScenarioArena />;
       case 'ai-studio':
         return <AIToolsStudio />;
+      case 'dictionary':
+        return <AgileDictionary />;
+      case 'live-assistant':
+        return <LiveAIAssistant />;
       case 'jira':
         return <JiraHub />;
       default:

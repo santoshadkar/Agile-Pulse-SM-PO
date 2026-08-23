@@ -17,7 +17,7 @@ import {
   MOCK_JIRA_ISSUES 
 } from '../data/mockData';
 
-export type NavigationTab = 'dashboard' | 'assessments' | 'scenarios' | 'ai-studio' | 'jira';
+export type NavigationTab = 'dashboard' | 'assessments' | 'scenarios' | 'ai-studio' | 'dictionary' | 'live-assistant' | 'jira';
 
 interface AppContextType {
   activeRole: UserRole;
@@ -123,35 +123,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const submitAssessmentResult = (result: AssessmentResult) => {
     setAssessmentResults(prev => [result, ...prev]);
-
-    if (activeRole === 'scrum-master') {
-      setSmCompetency(prev => ({
-        facilitation: Math.min(100, prev.facilitation + 2),
-        coaching: Math.min(100, prev.coaching + 3),
-        impedimentRemoval: Math.min(100, prev.impedimentRemoval + 2),
-        flowMetrics: Math.min(100, Math.round((prev.flowMetrics + (result.domainScores['kanban-flow'] || 75)) / 2)),
-        teamHealth: Math.min(100, prev.teamHealth + 2),
-        scalingAgile: Math.min(100, Math.round((prev.scalingAgile + (result.domainScores['scaling-agile'] || 70)) / 2))
-      }));
-    } else if (activeRole === 'product-owner') {
-      setPoCompetency(prev => ({
-        backlogRefinement: Math.min(100, Math.round((prev.backlogRefinement + (result.domainScores['product-ownership'] || 80)) / 2)),
-        valueOptimization: Math.min(100, prev.valueOptimization + 3),
-        storyCrafting: Math.min(100, prev.storyCrafting + 2),
-        prioritizationWSJF: Math.min(100, prev.prioritizationWSJF + 2),
-        roadmapStrategy: Math.min(100, prev.roadmapStrategy + 2),
-        stakeholderMgmt: Math.min(100, Math.round((prev.stakeholderMgmt + (result.domainScores['agile-principles'] || 75)) / 2))
-      }));
-    } else {
-      setPmCompetency(prev => ({
-        productVision: Math.min(100, prev.productVision + 2),
-        marketDiscovery: Math.min(100, prev.marketDiscovery + 3),
-        okrAlignment: Math.min(100, prev.okrAlignment + 2),
-        roadmapStrategy: Math.min(100, prev.roadmapStrategy + 2),
-        productAnalytics: Math.min(100, prev.productAnalytics + 3),
-        gtmExecution: Math.min(100, prev.gtmExecution + 2)
-      }));
-    }
   };
 
   const submitScenarioAttempt = (attempt: ScenarioAttempt) => {

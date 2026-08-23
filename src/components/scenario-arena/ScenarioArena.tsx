@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { EXPANDED_SCENARIOS } from '../../data/scenarioBank';
+import { GET_ROLE_SCENARIOS } from '../../data/roleScenarioBanks';
 import type { UserRole } from '../../types';
 import confetti from 'canvas-confetti';
 import { 
@@ -21,16 +21,14 @@ export const ScenarioArena: React.FC = () => {
   const { activeRole, submitScenarioAttempt } = useApp();
 
   const [roleFilter, setRoleFilter] = useState<UserRole | 'all'>(activeRole);
-  const [selectedScenarioId, setSelectedScenarioId] = useState<string>(EXPANDED_SCENARIOS[0].id);
+
+  const scenarios = GET_ROLE_SCENARIOS(roleFilter === 'all' ? activeRole : roleFilter);
+  const [selectedScenarioId, setSelectedScenarioId] = useState<string>(scenarios[0].id);
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [userRationale, setUserRationale] = useState<string>('');
   const [hasSubmitted, setHasSubmitted] = useState<boolean>(false);
 
-  const filteredScenarios = roleFilter === 'all'
-    ? EXPANDED_SCENARIOS
-    : EXPANDED_SCENARIOS.filter(s => s.targetRole === roleFilter || s.targetRole === 'all');
-
-  const currentScenario = filteredScenarios.find(s => s.id === selectedScenarioId) || filteredScenarios[0] || EXPANDED_SCENARIOS[0];
+  const currentScenario = scenarios.find(s => s.id === selectedScenarioId) || scenarios[0];
   const selectedOption = currentScenario.options.find(o => o.id === selectedOptionId);
 
   const handleSubmitOption = (optionId: string) => {
@@ -64,9 +62,9 @@ export const ScenarioArena: React.FC = () => {
   };
 
   const handleNextScenario = () => {
-    const currentIndex = filteredScenarios.findIndex(s => s.id === currentScenario.id);
-    if (currentIndex < filteredScenarios.length - 1) {
-      const nextS = filteredScenarios[currentIndex + 1];
+    const currentIndex = scenarios.findIndex(s => s.id === currentScenario.id);
+    if (currentIndex < scenarios.length - 1) {
+      const nextS = scenarios[currentIndex + 1];
       setSelectedScenarioId(nextS.id);
       setSelectedOptionId(null);
       setUserRationale('');
@@ -93,7 +91,7 @@ export const ScenarioArena: React.FC = () => {
               <div className="flex items-center gap-2">
                 <h2 className="text-2xl font-bold text-white">AI Scenario Arena & Real-World Simulator</h2>
                 <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
-                  {filteredScenarios.length} Interactive Challenges
+                  {scenarios.length} Scenarios for {activeRole.toUpperCase()}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-1">
@@ -107,47 +105,37 @@ export const ScenarioArena: React.FC = () => {
       {/* Role Filter Chips */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2">
         <button
-          onClick={() => { setRoleFilter('all'); setSelectedOptionId(null); setHasSubmitted(false); }}
-          className={`px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
-            roleFilter === 'all'
-              ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20 font-bold'
-              : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
-          }`}
-        >
-          All Roles ({EXPANDED_SCENARIOS.length})
-        </button>
-        <button
           onClick={() => { setRoleFilter('scrum-master'); setSelectedOptionId(null); setHasSubmitted(false); }}
-          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
+          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
             roleFilter === 'scrum-master'
               ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20 font-bold'
               : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
           }`}
         >
           <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Scrum Master</span>
+          <span>Scrum Master (15 Scenarios)</span>
         </button>
         <button
           onClick={() => { setRoleFilter('product-owner'); setSelectedOptionId(null); setHasSubmitted(false); }}
-          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
+          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
             roleFilter === 'product-owner'
               ? 'bg-purple-600 text-white shadow-md shadow-purple-500/20 font-bold'
               : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
           }`}
         >
           <Compass className="w-3.5 h-3.5" />
-          <span>Product Owner</span>
+          <span>Product Owner (15 Scenarios)</span>
         </button>
         <button
           onClick={() => { setRoleFilter('product-manager'); setSelectedOptionId(null); setHasSubmitted(false); }}
-          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
+          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
             roleFilter === 'product-manager'
               ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20 font-bold'
               : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
           }`}
         >
           <Target className="w-3.5 h-3.5" />
-          <span>Product Manager</span>
+          <span>Product Manager (15 Scenarios)</span>
         </button>
       </div>
 
@@ -155,9 +143,9 @@ export const ScenarioArena: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Scenario List Sidebar */}
         <div className="lg:col-span-1 glass-card p-5 rounded-2xl border border-slate-800 space-y-3">
-          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Select Scenario Arena Challenge:</h3>
+          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Select Scenario Challenge:</h3>
           <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
-            {filteredScenarios.map((scen) => {
+            {scenarios.map((scen) => {
               const isSelected = scen.id === currentScenario.id;
               return (
                 <button

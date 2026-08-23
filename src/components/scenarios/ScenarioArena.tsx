@@ -26,9 +26,9 @@ export const ScenarioArena: React.FC = () => {
   const [userRationale, setUserRationale] = useState<string>('');
   const [hasSubmitted, setHasSubmitted] = useState<boolean>(false);
 
-  const filteredScenarios = roleFilter === 'all'
+  const filteredScenarios = (roleFilter as string) === 'all'
     ? EXPANDED_SCENARIOS
-    : EXPANDED_SCENARIOS.filter(s => s.targetRole === roleFilter || s.targetRole === 'all');
+    : EXPANDED_SCENARIOS.filter(s => s.targetRole === roleFilter);
 
   const currentScenario = filteredScenarios.find(s => s.id === selectedScenarioId) || filteredScenarios[0] || EXPANDED_SCENARIOS[0];
   const selectedOption = currentScenario.options.find(o => o.id === selectedOptionId);

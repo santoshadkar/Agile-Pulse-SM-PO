@@ -2,128 +2,89 @@ import React from 'react';
 import { useApp } from '../../context/AppContext';
 import type { NavigationTab } from '../../context/AppContext';
 import { 
+  LayoutDashboard, 
   Award, 
-  Target, 
+  BrainCircuit, 
   Sparkles, 
-  BarChart2, 
-  ShieldCheck, 
-  Compass,
-  BookOpen
+  Share2,
+  BookMarked,
+  Bot
 } from 'lucide-react';
 
 export const Sidebar: React.FC = () => {
-  const { activeTab, setActiveTab, activeRole, assessmentResults, scenarioAttempts } = useApp();
+  const { activeTab, setActiveTab, activeRole } = useApp();
 
-  const roleTitle = activeRole === 'scrum-master' 
-    ? 'Scrum Master OS' 
-    : activeRole === 'product-owner' 
-    ? 'Product Owner HQ' 
-    : 'Product Manager Hub';
-
-  const roleIcon = activeRole === 'scrum-master' 
-    ? ShieldCheck 
-    : activeRole === 'product-owner' 
-    ? Compass 
-    : Target;
-
-  const navItems: { id: NavigationTab; label: string; icon: React.FC<{ className?: string }>; badge?: string | number }[] = [
-    {
-      id: 'dashboard',
-      label: roleTitle,
-      icon: roleIcon
+  const navItems: { id: NavigationTab; label: string; icon: React.ReactNode; badge?: string }[] = [
+    { 
+      id: 'dashboard', 
+      label: activeRole === 'scrum-master' ? 'SM Workstation' : activeRole === 'product-owner' ? 'PO Workstation' : 'PM Workstation', 
+      icon: <LayoutDashboard className="w-4 h-4" /> 
     },
-    {
-      id: 'assessments',
-      label: 'Self-Assessments',
-      icon: Award,
-      badge: assessmentResults.length > 0 ? `${assessmentResults.length} Completed` : 'Knowledge'
+    { 
+      id: 'assessments', 
+      label: '40-Q Self-Assessment', 
+      icon: <Award className="w-4 h-4" />,
+      badge: '40 Qs'
     },
-    {
-      id: 'scenarios',
-      label: 'AI Scenario Arena',
-      icon: Target,
-      badge: scenarioAttempts.length > 0 ? `${scenarioAttempts.length} Passed` : 'Simulator'
+    { 
+      id: 'scenarios', 
+      label: 'AI Scenario Arena (15/role)', 
+      icon: <BrainCircuit className="w-4 h-4" />,
+      badge: '45 Real'
     },
-    {
-      id: 'ai-studio',
-      label: 'AI Tools Studio',
-      icon: Sparkles,
-      badge: 'AI Powered'
+    { 
+      id: 'ai-studio', 
+      label: 'AI Tools Studio (12/role)', 
+      icon: <Sparkles className="w-4 h-4" />,
+      badge: '36 Tools'
     },
-    {
-      id: 'jira',
-      label: 'Jira Metrics Hub',
-      icon: BarChart2,
-      badge: 'Live Sync'
+    { 
+      id: 'dictionary', 
+      label: 'Agile & Product Dictionary', 
+      icon: <BookMarked className="w-4 h-4" />,
+      badge: 'Glossary'
+    },
+    { 
+      id: 'live-assistant', 
+      label: 'Live AI Assistant', 
+      icon: <Bot className="w-4 h-4" />,
+      badge: 'Interactive'
+    },
+    { 
+      id: 'jira', 
+      label: 'Jira Cloud / Data Center', 
+      icon: <Share2 className="w-4 h-4" /> 
     }
   ];
 
   return (
-    <aside className="w-full md:w-64 glass-panel border-r border-slate-800/80 p-4 flex flex-col justify-between shrink-0">
-      <div className="space-y-6">
-        {/* Active Role Card */}
-        <div className={`p-4 rounded-2xl border transition-all ${
-          activeRole === 'scrum-master'
-            ? 'bg-gradient-to-br from-cyan-950/60 via-slate-900 to-blue-950/40 border-cyan-500/30'
-            : activeRole === 'product-owner'
-            ? 'bg-gradient-to-br from-purple-950/60 via-slate-900 to-pink-950/40 border-purple-500/30'
-            : 'bg-gradient-to-br from-indigo-950/60 via-slate-900 to-purple-950/40 border-indigo-500/30'
-        }`}>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-            <span>ACTIVE SOURCE OF TRUTH</span>
-          </div>
-          <div className="mt-1 flex items-center justify-between">
-            <h2 className="text-sm font-bold text-white">
-              {roleTitle}
-            </h2>
-            <span className={`w-2.5 h-2.5 rounded-full animate-pulse ${
-              activeRole === 'scrum-master' ? 'bg-cyan-400' : activeRole === 'product-owner' ? 'bg-purple-400' : 'bg-indigo-400'
-            }`}></span>
-          </div>
-          <p className="mt-1 text-[11px] text-slate-400 line-clamp-2">
-            {activeRole === 'scrum-master'
-              ? 'Facilitation, Impediment 5-Whys & Flow Metrics'
-              : activeRole === 'product-owner'
-              ? 'Backlog Refinement, INVEST Stories & WSJF Matrix'
-              : 'Product Vision, Outcome Roadmaps & OKR Growth'}
-          </p>
-        </div>
-
-        {/* Primary Navigation */}
-        <nav className="space-y-1">
-          <div className="px-3 pb-2 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-            Portal Navigation
-          </div>
+    <aside className="w-full md:w-64 bg-slate-950/80 border-r border-slate-800/80 p-4 space-y-6 shrink-0">
+      <div className="space-y-1">
+        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3">
+          Single Source Navigation
+        </span>
+        <nav className="space-y-1 pt-1">
           {navItems.map((item) => {
-            const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 ${
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                   isActive
-                    ? activeRole === 'scrum-master'
-                      ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 shadow-sm font-semibold'
-                      : activeRole === 'product-owner'
-                      ? 'bg-purple-500/15 text-purple-300 border border-purple-500/40 shadow-sm font-semibold'
-                      : 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/40 shadow-sm font-semibold'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                    ? 'bg-gradient-to-r from-cyan-500/20 to-blue-600/20 text-cyan-300 border border-cyan-500/40 shadow-lg shadow-cyan-500/10'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${
-                    isActive 
-                      ? activeRole === 'scrum-master' ? 'text-cyan-400' : activeRole === 'product-owner' ? 'text-purple-400' : 'text-indigo-400' 
-                      : 'text-slate-500'
-                  }`} />
+                <div className="flex items-center gap-2.5">
+                  <span className={isActive ? 'text-cyan-400' : 'text-slate-400'}>
+                    {item.icon}
+                  </span>
                   <span>{item.label}</span>
                 </div>
                 {item.badge && (
-                  <span className={`px-2 py-0.5 text-[10px] rounded-full font-medium ${
-                    isActive 
-                      ? 'bg-white/10 text-white' 
-                      : 'bg-slate-800 text-slate-400'
+                  <span className={`px-1.5 py-0.5 text-[9px] rounded font-bold ${
+                    isActive ? 'bg-cyan-500/30 text-cyan-200' : 'bg-slate-900 text-slate-400'
                   }`}>
                     {item.badge}
                   </span>
@@ -132,17 +93,6 @@ export const Sidebar: React.FC = () => {
             );
           })}
         </nav>
-      </div>
-
-      {/* Single Source of Truth Info Card */}
-      <div className="mt-8 p-3 rounded-xl bg-slate-900/60 border border-slate-800/80">
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-          <BookOpen className="w-4 h-4 text-cyan-400" />
-          <span>Agile Single Source of Truth</span>
-        </div>
-        <p className="mt-1 text-[11px] text-slate-400">
-          Basics to Advanced frameworks for SM, PO, and PM.
-        </p>
       </div>
     </aside>
   );

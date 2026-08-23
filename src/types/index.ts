@@ -41,6 +41,16 @@ export interface ResourceLink {
   keyTopics: string[];
 }
 
+export interface DictionaryTerm {
+  id: string;
+  term: string;
+  role: UserRole | 'all';
+  category: string;
+  definition: string;
+  exampleScenario: string;
+  keyTakeaway: string;
+}
+
 export interface RoleDeepGuide {
   role: UserRole;
   title: string;
@@ -81,6 +91,7 @@ export interface AssessmentQuestion {
 
 export interface AssessmentResult {
   date: string;
+  role: UserRole;
   domainScores: Record<FrameworkDomain, number>;
   overallScore: number;
   passedDomains: string[];
@@ -95,7 +106,7 @@ export interface AssessmentResult {
 
 export interface ScenarioItem {
   id: string;
-  targetRole: UserRole | 'all';
+  targetRole: UserRole;
   title: string;
   framework: string;
   complexity: 'Beginner' | 'Intermediate' | 'Advanced' | 'Master';
@@ -175,8 +186,16 @@ export interface CFDDataPoint {
 export interface AIToolPrompt {
   id: string;
   name: string;
-  role: UserRole | 'all';
+  role: UserRole;
   description: string;
   category: string;
   templateInput: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  sender: 'user' | 'assistant';
+  text: string;
+  timestamp: string;
+  suggestedTerms?: string[];
 }
