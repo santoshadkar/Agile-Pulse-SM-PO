@@ -1,275 +1,319 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import type { JiraServerType } from '../../types';
-import { 
-  BarChart2, 
-  RefreshCw, 
-  CheckCircle2, 
-  Settings, 
-  Search, 
-  Activity, 
-  Zap, 
-  Database,
-  Cloud,
-  Server
-} from 'lucide-react';
 import { 
   ResponsiveContainer, 
-  LineChart, 
-  Line, 
-  BarChart, 
-  Bar, 
+  AreaChart, 
+  Area, 
   XAxis, 
   YAxis, 
   Tooltip, 
-  CartesianGrid 
+  CartesianGrid,
+  BarChart,
+  Bar
 } from 'recharts';
-import { MOCK_BURNDOWN_DATA } from '../../data/mockData';
+import { 
+  Share2, 
+  RefreshCw, 
+  CheckCircle2, 
+  Sliders, 
+  Plus, 
+  Search, 
+  Activity, 
+  TrendingUp, 
+  Zap, 
+  Layers, 
+  AlertTriangle,
+  Server,
+  Cloud
+} from 'lucide-react';
+import { MOCK_CFD_DATA } from '../../data/mockData';
 
 export const JiraHub: React.FC = () => {
-  const { jiraConfig, updateJiraConfig, jiraIssues } = useApp();
-  
-  const [showConfigModal, setShowConfigModal] = useState(false);
-  const [serverType, setServerType] = useState<JiraServerType>(jiraConfig.serverType);
-  const [hostUrl, setHostUrl] = useState(jiraConfig.hostUrl);
-  const [projectKey, setProjectKey] = useState(jiraConfig.projectKey);
+  const { jiraConfig, jiraIssues, updateJiraConfig, addJiraIssue } = useApp();
   const [jqlQuery, setJqlQuery] = useState(jiraConfig.jqlQuery);
-  const [apiToken, setApiToken] = useState(jiraConfig.apiTokenOrPassword);
-  
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [syncSuccessMsg, setSyncSuccessMsg] = useState(false);
-
-  const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [showConfigModal, setShowConfigModal] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+
+  // New Issue Form state
+  const [newSummary, setNewSummary] = useState('');
+  const [newType, setNewType] = useState<'Story' | 'Bug' | 'Task'>('Story');
+  const [newPoints, setNewPoints] = useState(3);
+
+  const filteredIssues = jiraIssues.filter(i => {
+    if (statusFilter === 'all') return true;
+    return i.status.toLowerCase().replace(' ', '') === statusFilter;
+  });
 
   const velocityData = [
-    { sprint: 'Sprint 20', planned: 35, completed: 34 },
-    { sprint: 'Sprint 21', planned: 40, completed: 38 },
-    { sprint: 'Sprint 22', planned: 42, completed: 40 },
-    { sprint: 'Sprint 23', planned: 38, completed: 38 },
-    { sprint: 'Sprint 24 (Active)', planned: 40, completed: 36 }
+    { sprint: 'Sprint 20', planned: 35, delivered: 34 },
+    { sprint: 'Sprint 21', planned: 38, delivered: 36 },
+    { sprint: 'Sprint 22', planned: 40, delivered: 38 },
+    { sprint: 'Sprint 23', planned: 42, delivered: 40 },
+    { sprint: 'Sprint 24', planned: 40, delivered: 38 }
   ];
 
-  const handleSaveConfig = () => {
-    updateJiraConfig({
-      serverType,
-      hostUrl,
-      projectKey,
-      jqlQuery,
-      apiTokenOrPassword: apiToken,
-      connected: true,
-      lastSyncedAt: new Date().toISOString()
+  const handleSyncJira = () => {
+    updateJiraConfig({ lastSyncedAt: new Date().toISOString() });
+  };
+
+  const handleCreateIssue = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newSummary.trim()) return;
+
+    addJiraIssue({
+      id: `issue_${Date.now()}`,
+      key: `PAYMENT-${Math.floor(Math.random() * 800 + 400)}`,
+      summary: newSummary,
+      issueType: newType,
+      status: 'To Do',
+      priority: 'High',
+      storyPoints: newPoints,
+      assignee: {
+        name: 'Sarah Jenkins',
+        avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80'
+      },
+      epic: 'EPIC-10: Payment Gateway Upgrade',
+      created: new Date().toISOString().split('T')[0],
+      cycleTimeDays: 0
     });
-    setShowConfigModal(false);
-  };
 
-  const handleTriggerSync = () => {
-    setIsSyncing(true);
-    setTimeout(() => {
-      setIsSyncing(false);
-      setSyncSuccessMsg(true);
-      updateJiraConfig({ lastSyncedAt: new Date().toISOString() });
-      setTimeout(() => setSyncSuccessMsg(false), 3000);
-    }, 1200);
+    setNewSummary('');
+    setShowCreateModal(false);
   };
-
-  const filteredIssues = jiraIssues.filter(issue => {
-    const matchesSearch = issue.summary.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          issue.key.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || issue.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
 
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="glass-panel p-6 rounded-2xl border border-blue-500/30 bg-gradient-to-r from-blue-950/40 via-slate-900 to-slate-950">
+      <div className="glass-panel p-6 rounded-2xl border border-blue-500/30 bg-gradient-to-r from-blue-950/40 via-slate-900 to-indigo-950/40">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="p-3 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/40">
-              <BarChart2 className="w-7 h-7" />
+            <div className="p-3.5 rounded-2xl bg-blue-500/20 text-blue-400 border border-blue-500/40 shadow-lg shadow-blue-500/20">
+              <Share2 className="w-8 h-8" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold text-white">Jira Cloud & Data Center Metrics Hub</h2>
-                <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40 flex items-center gap-1">
-                  {jiraConfig.serverType === 'cloud' ? <Cloud className="w-3 h-3" /> : <Server className="w-3 h-3" />}
-                  {jiraConfig.serverType === 'cloud' ? 'Jira Cloud API' : 'Jira Data Center'}
+                <h2 className="text-2xl font-bold text-white">Jira Cloud & Data Center Metrics Hub</h2>
+                <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3" />
+                  {jiraConfig.serverType === 'cloud' ? 'Jira Cloud Connected' : 'Jira Data Center Connected'}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-1">
-                Real-time synchronization engine for Velocity, Burndown, Cycle Time & CFD metrics
+                Real-time Flow Metrics: Velocity Predictability, CFD Bottlenecks, Cycle Time Scatterplots & Burndown Charts
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setShowConfigModal(true)}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all"
+              onClick={handleSyncJira}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all"
             >
-              <Settings className="w-4 h-4 text-blue-400" />
-              <span>Jira API Connection Settings</span>
+              <RefreshCw className="w-4 h-4 text-blue-400" />
+              <span>Sync Now</span>
             </button>
 
             <button
-              disabled={isSyncing}
-              onClick={handleTriggerSync}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-blue-500/25 transition-all"
+              onClick={() => setShowConfigModal(true)}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all"
             >
-              <RefreshCw className={`w-4 h-4 text-cyan-300 ${isSyncing ? 'animate-spin' : ''}`} />
-              <span>{isSyncing ? 'Syncing Jira...' : 'Sync Board Now'}</span>
+              <Sliders className="w-4 h-4 text-blue-400" />
+              <span>Settings</span>
+            </button>
+
+            <button
+              onClick={() => setShowCreateModal(true)}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-blue-500/25 transition-all"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Create Jira Issue</span>
             </button>
           </div>
         </div>
       </div>
 
-      {syncSuccessMsg && (
-        <div className="p-3 bg-emerald-500/20 border border-emerald-500/50 rounded-xl text-xs text-emerald-300 flex items-center justify-between animate-fadeIn">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>Jira project <strong>{jiraConfig.projectKey}</strong> successfully synchronized with latest sprint metrics!</span>
+      {/* Metrics Summary Row */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+          <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
+            <span>Velocity Predictability</span>
+            <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
           </div>
-          <span className="text-[10px] text-slate-400 font-mono">Last synced: Just now</span>
+          <div className="text-xl font-bold text-white">95.0%</div>
+          <div className="text-[10px] text-emerald-400">38 / 40 pts delivered</div>
         </div>
-      )}
 
-      {/* Metrics Overview Grid */}
+        <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+          <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
+            <span>Cycle Time 85th %</span>
+            <Zap className="w-3.5 h-3.5 text-cyan-400" />
+          </div>
+          <div className="text-xl font-bold text-white">3.8 Days</div>
+          <div className="text-[10px] text-cyan-400">SLA Benchmark</div>
+        </div>
+
+        <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+          <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
+            <span>Active WIP Inventory</span>
+            <Layers className="w-3.5 h-3.5 text-purple-400" />
+          </div>
+          <div className="text-xl font-bold text-white">12 Stories</div>
+          <div className="text-[10px] text-purple-400">WIP limit compliance</div>
+        </div>
+
+        <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+          <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
+            <span>Defect Density Ratio</span>
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+          </div>
+          <div className="text-xl font-bold text-white">2.1%</div>
+          <div className="text-[10px] text-amber-400">Zero escaped bugs</div>
+        </div>
+      </div>
+
+      {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Sprint Burndown Line Chart */}
+        {/* Velocity Trend Chart */}
         <div className="glass-card p-5 rounded-2xl border border-slate-800 space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Activity className="w-4 h-4 text-blue-400" />
-                Live Sprint Burndown Chart (Story Points)
+                <TrendingUp className="w-4 h-4 text-blue-400" />
+                Velocity & Predictability Trend (Sprints 20 - 24)
               </h3>
-              <p className="text-[11px] text-slate-400">Jira Sprint 24 ideal vs actual remaining points</p>
+              <p className="text-[11px] text-slate-400">Planned Story Points vs Delivered Story Points</p>
             </div>
-            <span className="text-xs text-blue-400 font-mono font-semibold">Project: {jiraConfig.projectKey}</span>
-          </div>
-
-          <div className="h-56 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={MOCK_BURNDOWN_DATA}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                <XAxis dataKey="day" stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                <YAxis stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', color: '#fff' }} />
-                <Line type="monotone" dataKey="idealRemaining" stroke="#64748b" strokeDasharray="5 5" strokeWidth={2} name="Ideal" />
-                <Line type="monotone" dataKey="actualRemaining" stroke="#38bdf8" strokeWidth={3} dot={{ r: 4, fill: '#38bdf8' }} name="Actual" />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Sprint Velocity Trend Bar Chart */}
-        <div className="glass-card p-5 rounded-2xl border border-slate-800 space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Zap className="w-4 h-4 text-blue-400" />
-                Velocity Trend (Planned vs Completed Points)
-              </h3>
-              <p className="text-[11px] text-slate-400">Historical team throughput over last 5 sprints</p>
-            </div>
-            <span className="text-xs text-emerald-400 font-bold">Avg: 38.4 Pts</span>
           </div>
 
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={velocityData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                <XAxis dataKey="sprint" stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                <XAxis dataKey="sprint" stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
                 <YAxis stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
                 <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', color: '#fff' }} />
-                <Bar dataKey="planned" fill="#3b82f6" opacity={0.5} radius={[4, 4, 0, 0]} name="Planned Points" />
-                <Bar dataKey="completed" fill="#10b981" radius={[4, 4, 0, 0]} name="Completed Points" />
+                <Bar dataKey="planned" fill="#3b82f6" radius={[4, 4, 0, 0]} name="Planned Points" />
+                <Bar dataKey="delivered" fill="#10b981" radius={[4, 4, 0, 0]} name="Delivered Points" />
               </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Cumulative Flow Diagram */}
+        <div className="glass-card p-5 rounded-2xl border border-slate-800 space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <Layers className="w-4 h-4 text-purple-400" />
+                Cumulative Flow Diagram (CFD)
+              </h3>
+              <p className="text-[11px] text-slate-400">Work In Progress distribution across workflow states</p>
+            </div>
+          </div>
+
+          <div className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={MOCK_CFD_DATA}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <XAxis dataKey="date" stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                <YAxis stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', color: '#fff' }} />
+                <Area type="monotone" dataKey="done" stackId="1" stroke="#10b981" fill="#10b981" name="Done" />
+                <Area type="monotone" dataKey="inReview" stackId="1" stroke="#38bdf8" fill="#38bdf8" name="In Review" />
+                <Area type="monotone" dataKey="inProgress" stackId="1" stroke="#a855f7" fill="#a855f7" name="In Progress" />
+                <Area type="monotone" dataKey="todo" stackId="1" stroke="#475569" fill="#475569" name="To Do" />
+              </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
       </div>
 
-      {/* Live Jira Issues Stream & Filter */}
-      <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-4">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {/* Live Issue Stream */}
+      <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Database className="w-4 h-4 text-blue-400" />
-              Synchronized Jira Issues Stream ({filteredIssues.length})
+            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <Activity className="w-5 h-5 text-blue-400" />
+              Live Jira Issue Stream & JQL Console
             </h3>
-            <p className="text-xs text-slate-400">JQL Filter: <code className="text-blue-300 font-mono">{jiraConfig.jqlQuery}</code></p>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Current Active Sprint Backlog synced from {jiraConfig.hostUrl}
+            </p>
           </div>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            {/* Search Input */}
-            <div className="relative flex-1 sm:w-56">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-400" />
+          {/* JQL Search Bar */}
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-80">
+              <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
               <input
                 type="text"
-                placeholder="Filter issues..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 bg-slate-900 text-xs text-white rounded-xl border border-slate-800 focus:border-blue-500 focus:outline-none"
+                value={jqlQuery}
+                onChange={(e) => setJqlQuery(e.target.value)}
+                className="w-full pl-9 pr-3 py-2 bg-slate-950 text-xs text-slate-200 rounded-xl border border-slate-800 focus:border-blue-500 focus:outline-none font-mono"
+                placeholder="Enter JQL Query..."
               />
             </div>
-
-            {/* Status Dropdown */}
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-1.5 bg-slate-900 text-xs text-slate-300 rounded-xl border border-slate-800 focus:border-blue-500 focus:outline-none"
-            >
-              <option value="all">All Statuses</option>
-              <option value="To Do">To Do</option>
-              <option value="In Progress">In Progress</option>
-              <option value="In Review">In Review</option>
-              <option value="Done">Done</option>
-            </select>
+            <div className="flex gap-1 p-1 bg-slate-900 rounded-xl border border-slate-800 text-xs">
+              {['all', 'todo', 'inprogress', 'done'].map((st) => (
+                <button
+                  key={st}
+                  onClick={() => setStatusFilter(st)}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${
+                    statusFilter === st
+                      ? 'bg-blue-600 text-white'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Jira Issues Table */}
+        {/* Issue Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-300">
-            <thead className="bg-slate-900/90 text-slate-400 font-semibold border-b border-slate-800">
-              <tr>
-                <th className="p-3">Key</th>
-                <th className="p-3">Summary</th>
-                <th className="p-3">Type</th>
-                <th className="p-3">Status</th>
-                <th className="p-3">Points</th>
-                <th className="p-3">Assignee</th>
-                <th className="p-3">Cycle Time</th>
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-slate-800 text-slate-400 font-bold uppercase text-[10px]">
+                <th className="pb-3 px-3">Key</th>
+                <th className="pb-3 px-3">Summary</th>
+                <th className="pb-3 px-3">Type</th>
+                <th className="pb-3 px-3">Status</th>
+                <th className="pb-3 px-3">Priority</th>
+                <th className="pb-3 px-3">Points</th>
+                <th className="pb-3 px-3">Assignee</th>
+                <th className="pb-3 px-3 text-right">Cycle Time</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
               {filteredIssues.map((issue) => (
-                <tr key={issue.id} className="hover:bg-slate-900/40 transition-colors">
-                  <td className="p-3 font-mono font-bold text-blue-400">{issue.key}</td>
-                  <td className="p-3 text-white max-w-xs truncate">{issue.summary}</td>
-                  <td className="p-3">
-                    <span className={`px-2 py-0.5 text-[10px] rounded font-semibold ${
+                <tr key={issue.id} className="hover:bg-slate-900/60 transition-colors">
+                  <td className="py-3 px-3 font-bold text-blue-400 font-mono">{issue.key}</td>
+                  <td className="py-3 px-3 font-semibold text-slate-200">{issue.summary}</td>
+                  <td className="py-3 px-3">
+                    <span className={`px-2 py-0.5 text-[10px] rounded font-bold uppercase ${
+                      issue.issueType === 'Story' ? 'bg-emerald-500/20 text-emerald-300' :
                       issue.issueType === 'Bug' ? 'bg-rose-500/20 text-rose-300' : 'bg-blue-500/20 text-blue-300'
                     }`}>
                       {issue.issueType}
                     </span>
                   </td>
-                  <td className="p-3">
-                    <span className={`px-2 py-0.5 text-[10px] rounded font-semibold ${
-                      issue.status === 'Done' ? 'bg-emerald-500/20 text-emerald-300' :
-                      issue.status === 'In Progress' ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400'
-                    }`}>
+                  <td className="py-3 px-3">
+                    <span className="px-2 py-0.5 text-[10px] rounded bg-slate-800 text-slate-300">
                       {issue.status}
                     </span>
                   </td>
-                  <td className="p-3 font-bold text-slate-200">{issue.storyPoints} pts</td>
-                  <td className="p-3 flex items-center gap-2">
-                    <img src={issue.assignee.avatar} alt="" className="w-5 h-5 rounded-full object-cover" />
-                    <span>{issue.assignee.name}</span>
+                  <td className="py-3 px-3 text-slate-300">{issue.priority}</td>
+                  <td className="py-3 px-3 font-bold text-white">{issue.storyPoints} pts</td>
+                  <td className="py-3 px-3">
+                    <div className="flex items-center gap-2">
+                      <img src={issue.assignee.avatar} alt={issue.assignee.name} className="w-5 h-5 rounded-full object-cover" />
+                      <span className="text-slate-300">{issue.assignee.name}</span>
+                    </div>
                   </td>
-                  <td className="p-3 font-mono text-slate-400">{issue.cycleTimeDays ? `${issue.cycleTimeDays}d` : '-'}</td>
+                  <td className="py-3 px-3 text-right font-mono text-cyan-300">{issue.cycleTimeDays || 0} Days</td>
                 </tr>
               ))}
             </tbody>
@@ -277,96 +321,144 @@ export const JiraHub: React.FC = () => {
         </div>
       </div>
 
-      {/* Connection Settings Modal */}
+      {/* CREATE ISSUE MODAL */}
+      {showCreateModal && (
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="glass-card p-6 rounded-2xl border border-blue-500/40 w-full max-w-md space-y-4 animate-fadeIn">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <Plus className="w-5 h-5 text-blue-400" />
+              Create New Jira Issue
+            </h3>
+
+            <form onSubmit={handleCreateIssue} className="space-y-4 text-xs">
+              <div className="space-y-1">
+                <label className="text-slate-300 font-semibold block">Issue Summary</label>
+                <input
+                  type="text"
+                  required
+                  value={newSummary}
+                  onChange={(e) => setNewSummary(e.target.value)}
+                  placeholder="e.g. Implement Stripe Checkout 3D-Secure authentication"
+                  className="w-full p-3 bg-slate-950 text-slate-200 rounded-xl border border-slate-800 focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-slate-300 font-semibold block">Issue Type</label>
+                  <select
+                    value={newType}
+                    onChange={(e) => setNewType(e.target.value as any)}
+                    className="w-full p-3 bg-slate-950 text-slate-200 rounded-xl border border-slate-800 focus:border-blue-500 focus:outline-none"
+                  >
+                    <option value="Story">Story</option>
+                    <option value="Bug">Bug</option>
+                    <option value="Task">Task</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-slate-300 font-semibold block">Story Points</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="13"
+                    value={newPoints}
+                    onChange={(e) => setNewPoints(parseInt(e.target.value) || 1)}
+                    className="w-full p-3 bg-slate-950 text-slate-200 rounded-xl border border-slate-800 focus:border-blue-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(false)}
+                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold shadow-lg shadow-blue-500/25"
+                >
+                  Save Issue
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* JIRA CONFIG MODAL */}
       {showConfigModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-          <div className="glass-card w-full max-w-lg p-6 rounded-2xl border border-blue-500/40 space-y-4 animate-scaleUp">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Settings className="w-4 h-4 text-blue-400" />
-                Configure Jira API Integration
-              </h3>
-              <button onClick={() => setShowConfigModal(false)} className="text-slate-400 hover:text-white">✕</button>
-            </div>
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="glass-card p-6 rounded-2xl border border-slate-800 w-full max-w-md space-y-4 animate-fadeIn">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <Sliders className="w-5 h-5 text-blue-400" />
+              Jira Server Connection Settings
+            </h3>
 
             <div className="space-y-3 text-xs">
-              <div>
-                <label className="text-slate-300 font-semibold block mb-1">Server Architecture</label>
+              <div className="space-y-1">
+                <label className="text-slate-300 font-semibold block">Deployment Model</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
-                    onClick={() => setServerType('cloud')}
-                    className={`p-2.5 rounded-xl border flex items-center justify-center gap-2 font-semibold ${
-                      serverType === 'cloud' ? 'bg-blue-600 text-white border-blue-500' : 'bg-slate-900 text-slate-400 border-slate-800'
+                    type="button"
+                    onClick={() => updateJiraConfig({ serverType: 'cloud' })}
+                    className={`p-2.5 rounded-xl border flex items-center justify-center gap-2 font-bold ${
+                      jiraConfig.serverType === 'cloud'
+                        ? 'bg-blue-600/30 border-blue-500 text-white'
+                        : 'bg-slate-950 border-slate-800 text-slate-400'
                     }`}
                   >
-                    <Cloud className="w-4 h-4" /> Jira Cloud API
+                    <Cloud className="w-4 h-4 text-blue-400" />
+                    <span>Jira Cloud</span>
                   </button>
                   <button
-                    onClick={() => setServerType('data-center')}
-                    className={`p-2.5 rounded-xl border flex items-center justify-center gap-2 font-semibold ${
-                      serverType === 'data-center' ? 'bg-blue-600 text-white border-blue-500' : 'bg-slate-900 text-slate-400 border-slate-800'
+                    type="button"
+                    onClick={() => updateJiraConfig({ serverType: 'data-center' })}
+                    className={`p-2.5 rounded-xl border flex items-center justify-center gap-2 font-bold ${
+                      jiraConfig.serverType === 'data-center'
+                        ? 'bg-blue-600/30 border-blue-500 text-white'
+                        : 'bg-slate-950 border-slate-800 text-slate-400'
                     }`}
                   >
-                    <Server className="w-4 h-4" /> Jira Data Center
+                    <Server className="w-4 h-4 text-purple-400" />
+                    <span>Data Center</span>
                   </button>
                 </div>
               </div>
 
-              <div>
-                <label className="text-slate-300 font-semibold block mb-1">Jira Instance Host URL</label>
+              <div className="space-y-1">
+                <label className="text-slate-300 font-semibold block">Host URL</label>
                 <input
                   type="text"
-                  value={hostUrl}
-                  onChange={(e) => setHostUrl(e.target.value)}
-                  className="w-full p-2.5 bg-slate-900 text-white rounded-xl border border-slate-800 focus:border-blue-500 focus:outline-none"
+                  value={jiraConfig.hostUrl}
+                  onChange={(e) => updateJiraConfig({ hostUrl: e.target.value })}
+                  className="w-full p-3 bg-slate-950 text-slate-200 rounded-xl border border-slate-800 focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-slate-300 font-semibold block mb-1">Project Key</label>
-                  <input
-                    type="text"
-                    value={projectKey}
-                    onChange={(e) => setProjectKey(e.target.value)}
-                    className="w-full p-2.5 bg-slate-900 text-white rounded-xl border border-slate-800 focus:border-blue-500 focus:outline-none font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="text-slate-300 font-semibold block mb-1">API Token / OAuth Token</label>
-                  <input
-                    type="password"
-                    value={apiToken}
-                    onChange={(e) => setApiToken(e.target.value)}
-                    className="w-full p-2.5 bg-slate-900 text-white rounded-xl border border-slate-800 focus:border-blue-500 focus:outline-none font-mono"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-slate-300 font-semibold block mb-1">Custom JQL Filter Query</label>
+              <div className="space-y-1">
+                <label className="text-slate-300 font-semibold block">Project Key</label>
                 <input
                   type="text"
-                  value={jqlQuery}
-                  onChange={(e) => setJqlQuery(e.target.value)}
-                  className="w-full p-2.5 bg-slate-900 text-white rounded-xl border border-slate-800 focus:border-blue-500 focus:outline-none font-mono text-[11px]"
+                  value={jiraConfig.projectKey}
+                  onChange={(e) => updateJiraConfig({ projectKey: e.target.value })}
+                  className="w-full p-3 bg-slate-950 text-slate-200 rounded-xl border border-slate-800 focus:border-blue-500 focus:outline-none font-mono"
                 />
               </div>
-            </div>
 
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                onClick={() => setShowConfigModal(false)}
-                className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-700"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSaveConfig}
-                className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-500 shadow-md"
-              >
-                Save Jira Credentials
-              </button>
+              <div className="flex justify-end pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowConfigModal(false)}
+                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold"
+                >
+                  Save Connection
+                </button>
+              </div>
             </div>
           </div>
         </div>

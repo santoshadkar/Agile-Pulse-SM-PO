@@ -2,8 +2,6 @@ import type {
   SMCompetency, 
   POCompetency, 
   PMCompetency,
-  AssessmentQuestion, 
-  ScenarioItem, 
   JiraConfig, 
   JiraIssue, 
   SprintBurndownPoint, 
@@ -208,150 +206,6 @@ export const KNOWLEDGE_TOPICS = [
   }
 ];
 
-export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
-  {
-    id: 'q_scrum_1',
-    domain: 'scrum-framework',
-    domainName: 'Scrum 2020 Framework',
-    scenario: 'During Sprint Planning, the Product Owner insists on adding 5 extra high-priority user stories into the Sprint Backlog after the Developers have already reached maximum capacity.',
-    question: 'According to the Scrum Guide 2020, how should the Scrum Master respond?',
-    options: [
-      'Allow the Product Owner to override capacity since they are accountable for product success.',
-      'Explain that the Developers alone select what is included in the Sprint Backlog based on their capacity and the Sprint Goal.',
-      'Cancel the Sprint immediately and restart Sprint Planning with fewer stories.',
-      'Instruct the Developers to work overtime to accommodate all stories requested by the Product Owner.'
-    ],
-    correctIndex: 1,
-    explanation: 'The Scrum Guide 2020 states that Developers select items for the Sprint Backlog. Through discussion with the Product Owner, the Developers select items from the Product Backlog to include in the Sprint.'
-  },
-  {
-    id: 'q_agile_1',
-    domain: 'agile-principles',
-    domainName: 'Agile Principles',
-    scenario: 'A traditional project manager demands a static 12-month Gantt chart with fixed scope, fixed deadlines, and fixed budget for an exploratory microservice project.',
-    question: 'Which core Agile Manifesto principle directly addresses this scenario?',
-    options: [
-      'Following a plan over responding to change.',
-      'Responding to change over following a plan, while acknowledging that working software is the primary measure of progress.',
-      'Comprehensive documentation over working software.',
-      'Contract negotiation over customer collaboration.'
-    ],
-    correctIndex: 1,
-    explanation: 'Agile values responding to change over following a plan. In complex environments, detailed early plans are often inaccurate, whereas iterative delivery of working software yields real feedback.'
-  },
-  {
-    id: 'q_kanban_1',
-    domain: 'kanban-flow',
-    domainName: 'Kanban & Flow',
-    scenario: 'A team using Kanban notices their "In Code Review" column regularly accumulates 15+ items while developers start new tasks from the "To Do" column.',
-    question: 'What is the primary Kanban practice to solve this bottleneck?',
-    options: [
-      'Add 5 more code reviewers to the team.',
-      'Enforce Work-In-Progress (WIP) limits on the "In Code Review" column and adopt a "Stop Starting, Start Finishing" principle.',
-      'Eliminate code reviews altogether to speed up throughput.',
-      'Increase Sprint length from 2 weeks to 4 weeks.'
-    ],
-    correctIndex: 1,
-    explanation: 'Limiting Work In Progress (WIP) is a core Kanban practice. It prevents multitasking, reduces lead time, highlights bottlenecks, and encourages team members to collaborate on completing existing items before starting new ones.'
-  },
-  {
-    id: 'q_prod_strat_1',
-    domain: 'product-strategy',
-    domainName: 'Product Strategy & PM',
-    scenario: 'A Product Manager is designing a quarterly roadmap. Business executives demand specific delivery calendar dates for 20 new features over the next 12 months.',
-    question: 'How should an outcome-driven Product Manager structure the roadmap to balance executive alignment with agile agility?',
-    options: [
-      'Commit to fixed calendar dates for all 20 features and penalize developers if missed.',
-      'Structure the roadmap into "Now / Next / Later" horizons tied to measurable Key Results (OKRs) rather than hard calendar output dates.',
-      'Refuse to share any roadmap or feature plans with executives.',
-      'Delegate all roadmap decisions to an external consultant.'
-    ],
-    correctIndex: 1,
-    explanation: 'Outcome-based roadmaps using "Now / Next / Later" horizons focus on solving customer problems and achieving measurable Key Results (OKRs) rather than locking into brittle long-term output commitments.'
-  }
-];
-
-export const SCENARIO_ITEMS: ScenarioItem[] = [
-  {
-    id: 'scen_sm_1',
-    targetRole: 'scrum-master',
-    title: 'The Mid-Sprint Scope Surge',
-    framework: 'Scrum 2020',
-    complexity: 'Intermediate',
-    description: 'Day 4 of a 10-day Sprint: A senior VP contacts the Developers directly and requests an urgent feature addition for an enterprise client, bypassing the Product Owner.',
-    context: 'The Developers are eager to please leadership and start refactoring code immediately without assessing impact on the Sprint Goal.',
-    options: [
-      {
-        id: 'opt_1',
-        text: 'Facilitate a conversation between the VP, Product Owner, and Developers to inspect the impact on the Sprint Goal and evaluate trade-offs or buffer for future sprints.',
-        score: 100,
-        isOptimal: true
-      },
-      {
-        id: 'opt_2',
-        text: 'Strictly ban the VP from ever speaking to the Developers again.',
-        score: 40,
-        isOptimal: false
-      },
-      {
-        id: 'opt_3',
-        text: 'Tell the Developers to quietly build it after hours so nobody notices.',
-        score: 10,
-        isOptimal: false
-      }
-    ],
-    expertGuidance: 'The Scrum Master protects the team from external disruptions while educating stakeholders on proper channels. The Product Owner manages Product Backlog items, and any mid-sprint scope change must not endanger the Sprint Goal.'
-  },
-  {
-    id: 'scen_po_1',
-    targetRole: 'product-owner',
-    title: 'Balancing Technical Debt vs New Features',
-    framework: 'Agile Manifesto',
-    complexity: 'Advanced',
-    description: 'The Lead Architect warns that legacy database schemas are causing performance degradation. Refactoring will take 2 full Sprints with zero visible user features.',
-    context: 'Business leadership is pushing hard for 3 new revenue-generating features. How do you balance value and sustainability?',
-    options: [
-      {
-        id: 'opt_1',
-        text: 'Allocate a fixed percentage (e.g. 20-30%) of team capacity per Sprint for tech debt refactoring, collaborating with engineering to prioritize high-risk debt via WSJF.',
-        score: 100,
-        isOptimal: true
-      },
-      {
-        id: 'opt_2',
-        text: 'Deny all tech debt requests until all requested business features are delivered.',
-        score: 25,
-        isOptimal: false
-      }
-    ],
-    expertGuidance: 'Sustainable product velocity requires balancing short-term feature value with long-term architecture health. Allocating ongoing capacity or using WSJF aligns business & tech goals.'
-  },
-  {
-    id: 'scen_pm_1',
-    targetRole: 'product-manager',
-    title: 'Pivoting Strategy Based on Product Analytics & Churn',
-    framework: 'Product Strategy',
-    complexity: 'Advanced',
-    description: 'Q2 Product Analytics reveal a 25% user drop-off during user onboarding step 3, while user retention for completed onboarding is high (85%).',
-    context: 'Sales demands launching a brand new Enterprise Reporting module. How do you prioritize resources as Product Manager?',
-    options: [
-      {
-        id: 'opt_1',
-        text: 'Focus product & UX engineering on optimizing the onboarding funnel to unlock leaky bucket revenue before expanding into new complex modules.',
-        score: 100,
-        isOptimal: true
-      },
-      {
-        id: 'opt_2',
-        text: 'Ignore the onboarding drop-off and build the Enterprise Reporting module requested by Sales.',
-        score: 30,
-        isOptimal: false
-      }
-    ],
-    expertGuidance: 'Product-Led Growth dictates fixing activation and onboarding friction first. High retention post-onboarding means improving activation will yield exponential growth compared to adding unvalidated features.'
-  }
-];
-
 export const MOCK_JIRA_CONFIG: JiraConfig = {
   serverType: 'cloud',
   hostUrl: 'https://enterprise-agile.atlassian.net',
@@ -411,6 +265,22 @@ export const MOCK_JIRA_ISSUES: JiraIssue[] = [
     epic: 'EPIC-12: Checkout UX Modernization',
     created: '2026-08-08',
     cycleTimeDays: 3.5
+  },
+  {
+    id: 'issue_104',
+    key: 'PAYMENT-304',
+    summary: 'Database Schema Refactoring for Multi-Tenant RBAC Audit Logs',
+    issueType: 'Task',
+    status: 'To Do',
+    priority: 'High',
+    storyPoints: 8,
+    assignee: {
+      name: 'Marcus Vance',
+      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80'
+    },
+    epic: 'EPIC-14: Security Compliance',
+    created: '2026-08-15',
+    cycleTimeDays: 0
   }
 ];
 
@@ -438,46 +308,78 @@ export const MOCK_CFD_DATA: CFDDataPoint[] = [
 ];
 
 export const AI_TOOL_PROMPTS: AIToolPrompt[] = [
-  // SM Tools
+  // --- SCRUM MASTER AI ASSISTANTS ---
   {
     id: 'ai_retro_gen',
-    name: 'AI Retrospective Facilitator',
+    name: 'AI Retrospective Facilitator (5 Themes)',
     role: 'scrum-master',
     category: 'Facilitation',
-    description: 'Generates creative retro formats (Sailboat, Starfish, 4Ls, Mountain, Racecar) based on recent sprint health.',
-    templateInput: 'Sprint 24 completed. Velocity was 38 pts (planned 40). We had 2 unexpected production bugs and API gateway delays.'
+    description: 'Generates creative retro reports across 5 themes (Sailboat, Starfish, 4Ls, Mountain, Racecar) with actionable experiments.',
+    templateInput: 'Sprint 24 completed. Velocity was 38 pts (planned 40). We experienced 2 staging QA environment downtime days.'
   },
   {
     id: 'ai_impediment_resolver',
-    name: 'AI Impediment & Root Cause Analyzer',
+    name: 'AI Impediment & 5-Whys Root Cause Analyzer',
     role: 'scrum-master',
-    category: 'Coaching',
-    description: 'Applies 5 Whys and Cynefin framework analysis to unblock team dependencies, technical friction, or cross-department bottlenecks.',
+    category: 'Coaching & Flow',
+    description: 'Applies 5 Whys and Cynefin framework analysis to eliminate systemic team blockers, QA bottlenecks, and deployment script failures.',
     templateInput: 'QA testing environment was down for 3 days due to deployment script failure. Dev team couldn’t verify stories.'
   },
+  {
+    id: 'ai_standup_analyzer',
+    name: 'AI Daily Standup Board Walkthrough Assistant',
+    role: 'scrum-master',
+    category: 'Daily Scrum',
+    description: 'Analyzes aging Jira board items right-to-left to spot WIP limit violations and prevent mid-sprint delays.',
+    templateInput: '3 stories in "In Review" have not moved for 4 days. Developers pulled 2 new "To Do" items today.'
+  },
+  {
+    id: 'ai_team_safety_advisor',
+    name: 'AI Squad Health & Psychological Safety Index',
+    role: 'scrum-master',
+    category: 'Team Health',
+    description: 'Evaluates squad morale, retro engagement, and psychological safety index scores using Spotify Squad framework.',
+    templateInput: 'Team members are quiet in retros and hesitant to voice technical concerns during planning.'
+  },
 
-  // PO Tools
+  // --- PRODUCT OWNER AI ASSISTANTS ---
   {
     id: 'ai_story_gherkin',
-    name: 'AI User Story & Gherkin Generator',
+    name: 'AI User Story & Gherkin BDD Generator',
     role: 'product-owner',
-    category: 'Backlog Management',
-    description: 'Converts feature ideas into INVEST-compliant user stories with BDD Gherkin acceptance criteria (Given / When / Then).',
-    templateInput: 'Allow users to save multiple credit cards during checkout and set a default payment method for recurring subscriptions.'
+    category: 'Backlog Refinement',
+    description: 'Converts high-level feature ideas into INVEST-compliant user stories with precise Given/When/Then BDD acceptance criteria.',
+    templateInput: 'Allow users to save multiple credit cards during checkout and set a default primary card for auto-renewal.'
   },
   {
     id: 'ai_wsjf_calculator',
-    name: 'AI WSJF & RICE Prioritizer',
+    name: 'AI WSJF & RICE Score Prioritizer',
     role: 'product-owner',
     category: 'Prioritization',
-    description: 'Calculates Weighted Shortest Job First (WSJF) & RICE score matrix for backlog items based on value, time criticality & effort.',
+    description: 'Calculates Weighted Shortest Job First (WSJF) & RICE score matrix for backlog items based on Cost of Delay vs Effort.',
     templateInput: 'Feature A: Apple Pay Integration. Business Value: 9/10, Time Criticality: 8/10, Risk Reduction: 7/10, Job Size: 5 pts.'
   },
+  {
+    id: 'ai_epic_story_slicer',
+    name: 'AI Epic Vertical Story Slicer',
+    role: 'product-owner',
+    category: 'Story Slicing',
+    description: 'Slices large monolithic Epics vertically into small 2-3 point testable user stories.',
+    templateInput: 'Epic: Enterprise Multi-Tenant Access Control & Audit Logging System.'
+  },
+  {
+    id: 'ai_customer_feedback_summarizer',
+    name: 'AI Customer Feedback & Review Summarizer',
+    role: 'product-owner',
+    category: 'Customer Discovery',
+    description: 'Aggregates CSAT user reviews, support tickets, and app store feedback into prioritized backlog feature requests.',
+    templateInput: '150 user support tickets complaining about slow checkout page loading on iOS mobile web browsers.'
+  },
 
-  // PM Tools
+  // --- PRODUCT MANAGER AI ASSISTANTS ---
   {
     id: 'ai_pm_vision_strat',
-    name: 'AI Product Vision & Strategy Generator',
+    name: 'AI Product Vision & Strategy Canvas Generator',
     role: 'product-manager',
     category: 'Product Strategy',
     description: 'Synthesizes market research, customer problem statements, and target metrics into an inspiring Product Vision & Strategy canvas.',
@@ -485,10 +387,26 @@ export const AI_TOOL_PROMPTS: AIToolPrompt[] = [
   },
   {
     id: 'ai_pm_okr_roadmap',
-    name: 'AI OKR & Outcome Roadmap Aligner',
+    name: 'AI OKR & Outcome Roadmap Matrix Aligner',
     role: 'product-manager',
     category: 'Strategy & Execution',
-    description: 'Maps quarterly business OKRs into outcome-based "Now / Next / Later" roadmap horizons with key result metrics.',
-    templateInput: 'Q3 Business Objective: Increase active user retention by 20% and reduce onboarding drop-off rate from 35% to 15%.'
+    description: 'Maps quarterly company OKRs into outcome-based "Now / Next / Later" roadmap horizons with key result targets.',
+    templateInput: 'Q3 Business Objective: Increase active user retention by 20% and reduce onboarding step-3 drop-off from 35% to 15%.'
+  },
+  {
+    id: 'ai_competitor_intel',
+    name: 'AI Competitor Intelligence & Market Analyst',
+    role: 'product-manager',
+    category: 'Market Intelligence',
+    description: 'Analyzes competitor feature launches, pricing models, and positioning to recommend strategic differentiation.',
+    templateInput: 'Chief competitor launched a free automated reconciliation feature with basic reporting.'
+  },
+  {
+    id: 'ai_plg_funnel_optimizer',
+    name: 'AI Product-Led Growth (PLG) Funnel Optimizer',
+    role: 'product-manager',
+    category: 'Growth & Analytics',
+    description: 'Analyzes drop-off points in user activation funnels and recommends time-to-value (TTV) onboarding improvements.',
+    templateInput: 'SaaS Onboarding Funnel: Signup (100%), Email Verify (92%), Identity Setup (65%), First API Call (40%).'
   }
 ];

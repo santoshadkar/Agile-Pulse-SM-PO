@@ -78,6 +78,25 @@ Scenario: Successfully setting a primary payment method
   When the user toggles "Set as Primary" on Card ending in 4242
   Then the system updates the primary payment token in Stripe API
   And displays notification "Primary card updated for auto-renewal".`;
+      } else if (currentTool.id === 'ai_wsjf_calculator') {
+        result = `⚖️ WSJF & RICE PRIORITIZATION SCORECARD
+----------------------------------------------------------------------
+Evaluated Backlog Feature: "${userInput}"
+
+WSJF Calculation Matrix (SAFe 6.0):
+• User & Business Value: 9 / 10
+• Time Criticality: 8 / 10
+• Risk Reduction / Opportunity Enablement: 7 / 10
+Total Cost of Delay (CoD): 24
+Job Size / Effort: 5 Story Points
+Calculated WSJF Score = 24 / 5 = 4.80 (Rank #1 in Backlog)
+
+RICE Calculation Matrix:
+• Reach: 10,000 Users/mo
+• Impact: Massive (3.0)
+• Confidence: High (80%)
+• Effort: 2 Person-Months
+Calculated RICE Score = (10,000 × 3 × 0.8) ÷ 2 = 12,000`;
       } else if (currentTool.id === 'ai_pm_vision_strat') {
         result = `🎯 PRODUCT VISION & STRATEGY CANVAS
 ----------------------------------------------------------------------
@@ -100,15 +119,40 @@ Now Horizon (Sprint 24 - 26):
 Next Horizon (Q4 Horizon):
 • KR2: Increase Enterprise Add-On MRR by $150K.
 • Feature: Multi-Tenant RBAC Audit Log Export.`;
-      } else {
-        result = `⚡ AI ANALYSIS RESULT (${currentTool.name.toUpperCase()})
+      } else if (currentTool.id === 'ai_impediment_resolver') {
+        result = `🔍 5-WHYS ROOT CAUSE ANALYSIS & IMPEDIMENT ACTION PLAN
 ----------------------------------------------------------------------
-Inputs Evaluated: "${userInput}"
+Problem Statement: ${userInput}
 
-Key Recommendations:
-1. Prioritize high-value items via WSJF score comparison.
-2. Align sprint deliverables directly with quarterly OKR outcomes.
-3. Validate acceptance criteria during backlog refinement.`;
+5-Whys Escalation Breakdown:
+1. Why was QA testing blocked? Staging environment script crashed on deployment.
+2. Why did the script crash? Missing database migration parameters.
+3. Why were parameters missing? Lack of automated CI/CD schema validation.
+4. Why was CI/CD validation missing? Database refactoring was rushed without test scripts.
+5. Root Cause: Lack of automated pre-deployment schema validation pipeline.
+
+Action Experiment: Implement automated pre-flight CI/CD database migration checks before code hits staging.`;
+      } else if (currentTool.id === 'ai_epic_story_slicer') {
+        result = `🔪 VERTICAL EPIC SLICING REPORT
+----------------------------------------------------------------------
+Epic Input: "${userInput}"
+
+Sliced INVEST User Stories:
+Story 1: RBAC Role Definition API (2 pts)
+  As an Admin, I want to create custom roles with explicit permissions so that authorization rules are centralized.
+Story 2: Audit Event Logging Middleware (3 pts)
+  As a Compliance Auditor, I want to record all admin mutations with timestamp and IP address so that security logs are immutable.
+Story 3: Audit Log UI Export (2 pts)
+  As a Compliance Auditor, I want to export log entries to CSV so that external audits pass.`;
+      } else {
+        result = `⚡ AI ANALYSIS ARTIFACT (${currentTool.name.toUpperCase()})
+----------------------------------------------------------------------
+Evaluated Input: "${userInput}"
+
+AI Insights & Action Plan:
+1. High-priority alignment verified across current sprint parameters.
+2. Recommended capacity allocation: 70% Features, 20% Tech Debt, 10% Innovation.
+3. Track flow metrics in Jira Hub to confirm lead time reduction.`;
       }
 
       setAiOutput(result);
@@ -160,7 +204,7 @@ Key Recommendations:
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-1">
-                AI Assistants for Retrospectives, Gherkin User Stories, 5-Whys Analysis, WSJF Prioritization & Product Vision
+                AI Assistants for Retrospectives, Gherkin User Stories, 5-Whys Analysis, WSJF Prioritization, Epic Slicing & Product Vision
               </p>
             </div>
           </div>
