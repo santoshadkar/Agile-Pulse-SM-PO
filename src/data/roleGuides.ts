@@ -11,6 +11,96 @@ export const ROLE_DEEP_GUIDES: Record<UserRole, RoleDeepGuide> = {
       'Unblocks Organizational Dependencies: Drives systemic impediment removal across complex enterprise departments to keep delivery throughput fast and steady.',
       'Master of Flow Metrics & Empirical Process Control: Replaces gut-feel estimations with objective data (WIP limits, Cycle Time, CFD) to improve predictability.'
     ],
+    coachingStancesGuide: {
+      title: 'Scrum Master Career Evolution: Knowing When to act as SM vs Agile Coach & Wearing the 8 Hats',
+      whenToBeSM: [
+        'Squad Focus: When working directly with 1-2 cross-functional squads to establish Scrum theory, event hygiene, and Definition of Done.',
+        'Tactical Flow Control: When actively walking the daily board, enforcing WIP limits, and unblocking immediate sprint impediments.',
+        'Shielding Developers: Protecting squad capacity from mid-sprint executive scope insertions.'
+      ],
+      whenToBecomeCoach: [
+        'Organizational Scale: When scaling agile practices across multiple release trains (SAFe ARTs, LeSS, Nexus) and C-level executive leadership.',
+        'Systemic Transformation: When shifting organizational policies (HR appraisal systems, annual budgeting, vendor contracting) toward Lean-Agile principles.',
+        'Mentoring Scrum Masters: Leading a Scrum Master Chapter/Guild to elevate agile maturity across the entire enterprise.'
+      ],
+      eightHats: [
+        {
+          hat: '1. Servant Leader',
+          whenToWear: 'Always as foundational mindset.',
+          keyBehavior: 'Serving squad growth, fostering psychological safety, and leading through influence rather than command-and-control authority.'
+        },
+        {
+          hat: '2. Teacher',
+          whenToWear: 'During squad onboarding or process breaches.',
+          keyBehavior: 'Explicitly educating developers and POs on Scrum 2020 theory, INVEST criteria, and empiricism pillars.'
+        },
+        {
+          hat: '3. Mentor',
+          whenToWear: 'When sharing personal agile experience.',
+          keyBehavior: 'Guiding practitioners based on real-world past experience while letting them make their own decisions.'
+        },
+        {
+          hat: '4. Facilitator',
+          whenToWear: 'During mandatory Scrum events & workshops.',
+          keyBehavior: 'Remaining neutral, enforcing timeboxes, and using Liberating Structures (1-2-4-All) so 100% of voices are heard.'
+        },
+        {
+          hat: '5. Agile Coach',
+          whenToWear: 'During technical friction or retro reflections.',
+          keyBehavior: 'Asking powerful open-ended questions (e.g., "What would happen if we reduced WIP limits by half?") to let the team discover solutions.'
+        },
+        {
+          hat: '6. Impediment Remover',
+          whenToWear: 'When systemic blockers halt developer flow.',
+          keyBehavior: 'Relentlessly resolving organizational bottlenecks (QA environment access, security sign-offs, vendor APIs).'
+        },
+        {
+          hat: '7. Change Agent',
+          whenToWear: 'When enterprise policies obstruct agility.',
+          keyBehavior: 'Driving cultural mindset shifts across HR, Legal, Finance, and C-suite leadership.'
+        },
+        {
+          hat: '8. Manager of Flow',
+          whenToWear: 'During daily execution & metrics reviews.',
+          keyBehavior: 'Monitoring Cumulative Flow Diagrams (CFDs), 85th percentile Cycle Time SLAs, and Work-In-Progress limits.'
+        }
+      ]
+    },
+    facilitationWorkshops: {
+      title: 'Practical Team-Level Workshop Blueprints & Facilitation Techniques',
+      techniques: [
+        {
+          name: '1-2-4-All (Liberating Structure)',
+          format: '1 min silent reflection -> 2 min pair sync -> 4 min group sync -> All group presentation.',
+          teamBenefit: 'Guarantees 100% equal participation, ensuring introverted developers contribute as much as outspoken members.',
+          stepByStep: '1. Give 1 min for individual silent notes. 2. Form pairs for 2 mins. 3. Merge pairs into groups of 4 for 4 mins. 4. Share top ideas with the room.'
+        },
+        {
+          name: 'Impromptu Networking (Trust & Morale Workshop)',
+          format: '3 rounds of 2-minute rapid pair conversations addressing a core challenge.',
+          teamBenefit: 'Builds rapid psychological safety and breaks down silos in remote or newly formed squads.',
+          stepByStep: '1. State the prompt: "What challenge are you facing this sprint?". 2. Randomly pair members for 2 mins. 3. Repeat 3 times with new partners.'
+        },
+        {
+          name: 'Team Working Agreement Construction Workshop',
+          format: '90-minute interactive workshop mapping squad norms, core hours, and PR SLAs.',
+          teamBenefit: 'Eliminates implicit friction by establishing explicit squad rules of engagement.',
+          stepByStep: '1. Silent brainstorm on "What helps us work best?". 2. Group into categories (Communication, Code Reviews, Meetings). 3. Vote and finalize top 5 agreements.'
+        },
+        {
+          name: 'Definition of Done (DoD) Co-Creation Workshop',
+          format: '2-hour collaborative session with Developers, QA, and Product Owner.',
+          teamBenefit: 'Creates shared quality transparency and prevents hidden technical debt escaping to production.',
+          stepByStep: '1. List all quality checks (unit tests, code review, regression, security). 2. Categorize into "Current Capability" vs "Target Quality". 3. Publish initial DoD.'
+        },
+        {
+          name: 'Value Stream Mapping & WIP Limit Workshop',
+          format: 'Half-day mapping of feature flow from idea to production release.',
+          teamBenefit: 'Uncovers hidden wait times and establishes visual WIP limits for every workflow column.',
+          stepByStep: '1. Map all workflow states on a board. 2. Measure active work time vs wait time. 3. Set WIP limits on bottleneck columns.'
+        }
+      ]
+    },
     aiInScaledFrameworks: {
       title: 'How Scrum Masters Leverage AI in Scaled Agile (SAFe 6.0 / LeSS / Nexus)',
       useCases: [

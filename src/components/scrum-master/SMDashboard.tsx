@@ -30,7 +30,9 @@ import {
   AlertOctagon,
   CheckCircle2,
   ExternalLink,
-  BookMarked
+  BookMarked,
+  UserCheck,
+  Wrench
 } from 'lucide-react';
 import { MOCK_BURNDOWN_DATA } from '../../data/mockData';
 
@@ -38,7 +40,7 @@ export const SMDashboard: React.FC = () => {
   const { setActiveTab } = useApp();
   const [selectedLevel, setSelectedLevel] = useState<KnowledgeLevel>('Basics');
   const [expandedTopicId, setExpandedTopicId] = useState<string | null>('sm_basics_1');
-  const [activeSectionTab, setActiveSectionTab] = useState<'overview' | 'events' | 'ai-scaled' | 'library' | 'knowledge'>('overview');
+  const [activeSectionTab, setActiveSectionTab] = useState<'overview' | 'events' | 'stances' | 'workshops' | 'ai-scaled' | 'library' | 'knowledge'>('overview');
 
   const guide = ROLE_DEEP_GUIDES['scrum-master'];
   const smTopics = KNOWLEDGE_TOPICS.filter(t => t.role === 'scrum-master');
@@ -89,7 +91,7 @@ export const SMDashboard: React.FC = () => {
         <div className="flex gap-2 pt-2 overflow-x-auto border-t border-slate-800/80">
           <button
             onClick={() => setActiveSectionTab('overview')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
               activeSectionTab === 'overview'
                 ? 'bg-cyan-500 text-slate-950 font-bold shadow-md'
                 : 'text-slate-400 hover:text-slate-200 bg-slate-900/60 border border-slate-800'
@@ -98,18 +100,38 @@ export const SMDashboard: React.FC = () => {
             Role Importance & Overview
           </button>
           <button
+            onClick={() => setActiveSectionTab('stances')}
+            className={`px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
+              activeSectionTab === 'stances'
+                ? 'bg-cyan-500 text-slate-950 font-bold shadow-md'
+                : 'text-slate-400 hover:text-slate-200 bg-slate-900/60 border border-slate-800'
+            }`}
+          >
+            SM vs Coach Stances & 8 Hats
+          </button>
+          <button
+            onClick={() => setActiveSectionTab('workshops')}
+            className={`px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
+              activeSectionTab === 'workshops'
+                ? 'bg-cyan-500 text-slate-950 font-bold shadow-md'
+                : 'text-slate-400 hover:text-slate-200 bg-slate-900/60 border border-slate-800'
+            }`}
+          >
+            Facilitation Workshops & Liberating Structures
+          </button>
+          <button
             onClick={() => setActiveSectionTab('library')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
               activeSectionTab === 'library'
                 ? 'bg-cyan-500 text-slate-950 font-bold shadow-md'
                 : 'text-slate-400 hover:text-slate-200 bg-slate-900/60 border border-slate-800'
             }`}
           >
-            Knowledge Hub & Literature Library
+            Literature Library & Research
           </button>
           <button
             onClick={() => setActiveSectionTab('events')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
               activeSectionTab === 'events'
                 ? 'bg-cyan-500 text-slate-950 font-bold shadow-md'
                 : 'text-slate-400 hover:text-slate-200 bg-slate-900/60 border border-slate-800'
@@ -119,31 +141,30 @@ export const SMDashboard: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveSectionTab('ai-scaled')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
               activeSectionTab === 'ai-scaled'
                 ? 'bg-cyan-500 text-slate-950 font-bold shadow-md'
                 : 'text-slate-400 hover:text-slate-200 bg-slate-900/60 border border-slate-800'
             }`}
           >
-            AI in Scaled Frameworks (SAFe/LeSS)
+            AI in Scaled Frameworks
           </button>
           <button
             onClick={() => setActiveSectionTab('knowledge')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
               activeSectionTab === 'knowledge'
                 ? 'bg-cyan-500 text-slate-950 font-bold shadow-md'
                 : 'text-slate-400 hover:text-slate-200 bg-slate-900/60 border border-slate-800'
             }`}
           >
-            Knowledge Base (Basics to Advanced)
+            Knowledge Base (Basics, Inter, Adv)
           </button>
         </div>
       </div>
 
-      {/* SECTION 1: ROLE IMPORTANCE & OVERVIEW */}
+      {/* SECTION: OVERVIEW */}
       {activeSectionTab === 'overview' && (
         <div className="space-y-6 animate-fadeIn">
-          {/* Why Vital Today Cards */}
           <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-4">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
               <Globe className="w-5 h-5 text-cyan-400" />
@@ -163,7 +184,6 @@ export const SMDashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Performance Stats & Burndown Chart */}
           <div className="space-y-6">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
@@ -203,7 +223,6 @@ export const SMDashboard: React.FC = () => {
               </div>
             </div>
 
-            {/* Burndown */}
             <div className="glass-card p-5 rounded-2xl border border-slate-800 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
@@ -239,7 +258,105 @@ export const SMDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* SECTION: KNOWLEDGE HUB & LITERATURE LIBRARY */}
+      {/* SECTION: COACHING STANCES & 8 HATS */}
+      {activeSectionTab === 'stances' && guide.coachingStancesGuide && (
+        <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-6 animate-fadeIn">
+          <div className="border-b border-slate-800 pb-4">
+            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <UserCheck className="w-5 h-5 text-cyan-400" />
+              {guide.coachingStancesGuide.title}
+            </h3>
+            <p className="text-xs text-slate-400 mt-1">
+              Clear guidelines on when to operate as a squad Scrum Master vs when to transition into an Enterprise Agile Coach, and when to wear Lyssa Adkins 8 hats.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="p-5 bg-cyan-950/20 rounded-2xl border border-cyan-500/30 space-y-3">
+              <h4 className="text-sm font-bold text-cyan-300 uppercase tracking-wider">
+                🛡️ When to be a Squad Scrum Master (SM):
+              </h4>
+              <ul className="space-y-2 text-xs text-slate-300 list-disc list-inside">
+                {guide.coachingStancesGuide.whenToBeSM.map((item, idx) => (
+                  <li key={idx}>{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="p-5 bg-indigo-950/20 rounded-2xl border border-indigo-500/30 space-y-3">
+              <h4 className="text-sm font-bold text-indigo-300 uppercase tracking-wider">
+                🚀 When to Become an Enterprise Agile Coach:
+              </h4>
+              <ul className="space-y-2 text-xs text-slate-300 list-disc list-inside">
+                {guide.coachingStancesGuide.whenToBecomeCoach.map((item, idx) => (
+                  <li key={idx}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* 8 Hats Matrix Table */}
+          <div className="space-y-3 pt-4 border-t border-slate-800">
+            <h4 className="text-sm font-bold text-white">The 8 Hats & Coaching Stances Matrix</h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {guide.coachingStancesGuide.eightHats.map((hatItem, idx) => (
+                <div key={idx} className="p-4 bg-slate-900/90 rounded-xl border border-slate-800 space-y-2 text-xs">
+                  <span className="font-bold text-amber-400 block text-sm">{hatItem.hat}</span>
+                  <p className="text-cyan-300 text-[11px]"><strong>When to wear: </strong>{hatItem.whenToWear}</p>
+                  <p className="text-slate-300 leading-relaxed">{hatItem.keyBehavior}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SECTION: FACILITATION WORKSHOPS & LIBERATING STRUCTURES */}
+      {activeSectionTab === 'workshops' && guide.facilitationWorkshops && (
+        <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-6 animate-fadeIn">
+          <div className="border-b border-slate-800 pb-4">
+            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <Wrench className="w-5 h-5 text-cyan-400" />
+              {guide.facilitationWorkshops.title}
+            </h3>
+            <p className="text-xs text-slate-400 mt-1">
+              Step-by-step team-level workshop blueprints and Liberating Structures for retrospectives, refinement, and team agreements.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            {guide.facilitationWorkshops.techniques.map((tech, idx) => (
+              <div key={idx} className="p-5 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-sm font-bold text-cyan-300">{tech.name}</h4>
+                  <span className="px-2 py-0.5 text-[10px] rounded bg-cyan-500/20 text-cyan-200 font-semibold uppercase">
+                    Team Workshop Blueprint
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                  <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+                    <span className="font-bold text-white block">Workshop Format:</span>
+                    <p className="text-slate-300 leading-relaxed">{tech.format}</p>
+                  </div>
+
+                  <div className="p-3 bg-cyan-950/20 rounded-xl border border-cyan-500/30 space-y-1">
+                    <span className="font-bold text-cyan-300 block">Team-Level Benefit:</span>
+                    <p className="text-slate-300 leading-relaxed">{tech.teamBenefit}</p>
+                  </div>
+
+                  <div className="p-3 bg-indigo-950/20 rounded-xl border border-indigo-500/30 space-y-1">
+                    <span className="font-bold text-indigo-300 block">Step-by-Step Execution:</span>
+                    <p className="text-slate-300 leading-relaxed">{tech.stepByStep}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* SECTION: LITERATURE LIBRARY */}
       {activeSectionTab === 'library' && (
         <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-6 animate-fadeIn">
           <div className="border-b border-slate-800 pb-4">
@@ -291,7 +408,7 @@ export const SMDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* SECTION 2: SCRUM EVENT EXPECTATIONS MATRIX */}
+      {/* SECTION: SCRUM EVENT EXPECTATIONS */}
       {activeSectionTab === 'events' && (
         <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-6 animate-fadeIn">
           <div className="border-b border-slate-800 pb-4">
@@ -342,7 +459,7 @@ export const SMDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* SECTION 3: AI IN SCALED FRAMEWORKS */}
+      {/* SECTION: AI IN SCALED FRAMEWORKS */}
       {activeSectionTab === 'ai-scaled' && (
         <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-6 animate-fadeIn">
           <div className="border-b border-slate-800 pb-4">
@@ -375,14 +492,14 @@ export const SMDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* SECTION 4: KNOWLEDGE BASE (BASICS TO ADVANCED) */}
+      {/* SECTION: KNOWLEDGE BASE (BASICS / INTERMEDIATE / ADVANCED) */}
       {activeSectionTab === 'knowledge' && (
         <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-6 animate-fadeIn">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
             <div>
               <div className="flex items-center gap-2">
                 <BookOpen className="w-5 h-5 text-cyan-400" />
-                <h3 className="text-lg font-bold text-white">Scrum Master Single Source of Truth</h3>
+                <h3 className="text-lg font-bold text-white">Scrum Master Knowledge Base</h3>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
                 Comprehensive guide covering Basics, Intermediate, and Advanced Scrum Master Facilitation
@@ -400,7 +517,7 @@ export const SMDashboard: React.FC = () => {
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  {level}
+                  {level} ({smTopics.filter(t => t.level === level).length} Topics)
                 </button>
               ))}
             </div>

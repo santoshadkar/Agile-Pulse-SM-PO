@@ -66,6 +66,16 @@ export interface RoleDeepGuide {
     keyPreparation: string;
     antipatternsToAvoid: string;
   }[];
+  coachingStancesGuide?: {
+    title: string;
+    whenToBeSM: string[];
+    whenToBecomeCoach: string[];
+    eightHats: { hat: string; whenToWear: string; keyBehavior: string }[];
+  };
+  facilitationWorkshops?: {
+    title: string;
+    techniques: { name: string; format: string; teamBenefit: string; stepByStep: string }[];
+  };
 }
 
 export type FrameworkDomain = 

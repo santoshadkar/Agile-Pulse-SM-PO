@@ -37,13 +37,15 @@ export const INITIAL_PM_COMPETENCY: PMCompetency = {
 };
 
 export const KNOWLEDGE_TOPICS = [
-  // --- SCRUM MASTER (SM) TOPICS ---
+  // ===============================================
+  // --- SCRUM MASTER (SM) TOPICS (BASICS / INTERMEDIATE / ADVANCED) ---
+  // ===============================================
   {
     id: 'sm_basics_1',
     role: 'scrum-master' as const,
     level: 'Basics' as const,
     title: 'Scrum 2020 Framework Core Fundamentals',
-    subtitle: '3 Roles, 5 Events, 3 Artifacts & Empiricism',
+    subtitle: '3 Accountabilities, 5 Events, 3 Artifacts & Empiricism',
     summary: 'Scrum is a lightweight framework that helps people, teams and organizations generate value through adaptive solutions for complex problems.',
     keyTakeaways: [
       'Empirical Process Control relies on 3 Pillars: Transparency, Inspection, and Adaptation.',
@@ -57,6 +59,44 @@ export const KNOWLEDGE_TOPICS = [
     frameworkRef: 'Scrum Guide 2020'
   },
   {
+    id: 'sm_basics_2',
+    role: 'scrum-master' as const,
+    level: 'Basics' as const,
+    title: 'Pillars of Empiricism & Definition of Done (DoD)',
+    subtitle: 'Transparency, Inspection, Adaptation & Quality Thresholds',
+    summary: 'Empiricism ensures that software development decisions are based on real working software increments rather than speculative predictive plans.',
+    keyTakeaways: [
+      'Transparency: All work items, DoD quality criteria, and sprint metrics must be visible to everyone.',
+      'Inspection: Regular events inspect progress toward the Sprint Goal and detect undesirable variances.',
+      'Adaptation: Adjusting processes immediately when an inspection reveals quality breaches.'
+    ],
+    bestPractices: [
+      'Never allow un-verified code to be demonstrated in Sprint Review without satisfying 100% of DoD.',
+      'Review and upgrade the Definition of Done at least once per quarter during retrospectives.'
+    ],
+    frameworkRef: 'Scrum Guide 2020'
+  },
+  {
+    id: 'sm_basics_3',
+    role: 'scrum-master' as const,
+    level: 'Basics' as const,
+    title: 'Sprint Goals & Protecting Developer Self-Management',
+    subtitle: 'Outcome Orientation vs Scope Micro-Management',
+    summary: 'Sprint Goals unite developers on business outcomes, allowing flexibility in technical execution while protecting squad capacity.',
+    keyTakeaways: [
+      'Sprint Goals give developers overarching purpose rather than a static list of tickets.',
+      'Developers self-manage how they turn Product Backlog items into working software increments.',
+      'No changes are made that endanger the Sprint Goal during sprint execution.'
+    ],
+    bestPractices: [
+      'Craft Sprint Goals using the template: "In this sprint, we will achieve [Outcome] so that [User Benefit]".',
+      'Shield developers from mid-sprint executive scope additions.'
+    ],
+    frameworkRef: 'Scrum Guide 2020'
+  },
+
+  // --- SCRUM MASTER INTERMEDIATE TOPICS ---
+  {
     id: 'sm_inter_1',
     role: 'scrum-master' as const,
     level: 'Intermediate' as const,
@@ -64,7 +104,7 @@ export const KNOWLEDGE_TOPICS = [
     subtitle: 'Sailboat Retros, 5 Whys & Spotify Safety Index',
     summary: 'High-performing Scrum Teams require psychological safety and engaging facilitation techniques to turn retrospective feedback into actionable continuous improvements.',
     keyTakeaways: [
-      'Use creative retro formats (Sailboat, Starfish, 4Ls, Timeline) to avoid team retro fatigue.',
+      'Use creative retro formats (Sailboat, Starfish, 4Ls, Racecar, Mountain) to avoid retro fatigue.',
       'Apply 5 Whys Root Cause Analysis when recurring technical or organizational bottlenecks emerge.',
       'Measure squad health using the Spotify Squad Health Model across 10 dimensions.'
     ],
@@ -74,6 +114,63 @@ export const KNOWLEDGE_TOPICS = [
     ],
     frameworkRef: 'Agile Coaching Institute & Spotify Model'
   },
+  {
+    id: 'sm_inter_2',
+    role: 'scrum-master' as const,
+    level: 'Intermediate' as const,
+    title: 'The 8 Stances of a Scrum Master & Knowing Which Hat to Wear',
+    subtitle: 'Servant Leader, Teacher, Mentor, Facilitator, Coach, Impediment Remover, Change Agent, Manager of Flow',
+    summary: 'A Scrum Master must master Lyssa Adkins 8 stances, knowing exactly when to step into Teaching stance vs Coaching stance vs Facilitator stance.',
+    keyTakeaways: [
+      'Servant Leader: Serving team growth and organizational agility without commanding authority.',
+      'Teacher: Educating squad members on Scrum theory, empirical metrics, and INVEST story slicing.',
+      'Facilitator: Remaining neutral process guide during Sprint events to foster team consensus.',
+      'Agile Coach: Asking powerful open questions (e.g. "What would happen if we reduced WIP?") to let the team discover solutions.'
+    ],
+    bestPractices: [
+      'Use Teaching stance during onboarding; switch to Coaching stance when team matures.',
+      'Never solve technical problems for developers—coach them to find their own solutions.'
+    ],
+    frameworkRef: 'Lyssa Adkins Coaching Agile Teams'
+  },
+  {
+    id: 'sm_inter_3',
+    role: 'scrum-master' as const,
+    level: 'Intermediate' as const,
+    title: 'Team-Level Workshops & Liberating Structures',
+    subtitle: '1-2-4-All, Impromptu Networking, Silent Brainstorming & Fishbowl',
+    summary: 'Liberating Structures are micro-structures that include 100% of participants in generating innovative ideas and solving team friction.',
+    keyTakeaways: [
+      '1-2-4-All: 1 min silent reflection -> 2 min pair sync -> 4 min group sync -> All group presentation.',
+      'Impromptu Networking: 3 rounds of 2-minute pair chats to build psychological safety fast.',
+      'Fishbowl Facilitation: Inner ring discusses architecture trade-offs while outer ring listens actively.'
+    ],
+    bestPractices: [
+      'Use 1-2-4-All during retrospectives to ensure introverted developers have equal voice.',
+      'Timebox Liberating Structures strictly to maintain high workshop energy.'
+    ],
+    frameworkRef: 'Liberating Structures Handbook'
+  },
+  {
+    id: 'sm_inter_4',
+    role: 'scrum-master' as const,
+    level: 'Intermediate' as const,
+    title: 'Team Working Agreements & Definition of Ready (DoR)',
+    subtitle: 'Establishing Squad Norms & Refinement Quality Filters',
+    summary: 'Working Agreements define expected behavioral norms, communication channels, and code review SLAs to prevent team friction.',
+    keyTakeaways: [
+      'Working Agreements cover core hours, PR review SLAs (e.g. max 4 hrs), and mobile notification rules.',
+      'Definition of Ready (DoR) establishes refinement filters before pulling stories into planning.',
+      'Agreements are created by the team for the team, not mandated by management.'
+    ],
+    bestPractices: [
+      'Review Working Agreements every 3 months during retrospectives.',
+      'Keep Working Agreements visual and pinned in squad Slack channels.'
+    ],
+    frameworkRef: 'Scrum Alliance Best Practices'
+  },
+
+  // --- SCRUM MASTER ADVANCED TOPICS ---
   {
     id: 'sm_adv_1',
     role: 'scrum-master' as const,
@@ -92,8 +189,46 @@ export const KNOWLEDGE_TOPICS = [
     ],
     frameworkRef: 'Kanban Guide & SAFe 6.0'
   },
+  {
+    id: 'sm_adv_2',
+    role: 'scrum-master' as const,
+    level: 'Advanced' as const,
+    title: 'Transitioning from Scrum Master to Enterprise Agile Coach',
+    subtitle: 'Systemic Impediment Removal & C-Level Executive Coaching',
+    summary: 'Advancing from single-squad Scrum Master to Enterprise Agile Coach involves shifting focus from squad mechanics to organizational systemic transformation.',
+    keyTakeaways: [
+      'Squad SM vs Enterprise Coach: SM focuses on team flow; Enterprise Coach focuses on C-level alignment and portfolio agility.',
+      'Systemic Impediment Removal: Dismantling bureaucratic HR appraisal policies and rigid annual budgeting barriers.',
+      'Executive Coaching: Educating C-suite executives on Lean-Agile budgeting and outcome-based OKRs.'
+    ],
+    bestPractices: [
+      'Build an Agile Community of Practice (CoP) across Scrum Masters to drive org-wide standards.',
+      'Use empirical value stream mapping data to convince executives to descale bureaucracy.'
+    ],
+    frameworkRef: 'Enterprise Agile Coaching Competency Framework'
+  },
+  {
+    id: 'sm_adv_3',
+    role: 'scrum-master' as const,
+    level: 'Advanced' as const,
+    title: 'Empirical Flow Forecasting & Spectral SLA Modeling',
+    subtitle: 'Monte Carlo Simulations & Probabilistic Forecasts',
+    summary: 'Replacing deterministic single-point delivery dates with probabilistic Monte Carlo simulations based on throughput history.',
+    keyTakeaways: [
+      'Monte Carlo Simulation runs 10,000 statistical trials on historical throughput to forecast completion probability.',
+      'Probabilistic Forecasting: "There is an 85% probability we will deliver 45 stories between Oct 12 and Oct 20."',
+      'Eliminates estimation padding and arbitrary executive deadline pressures.'
+    ],
+    bestPractices: [
+      'Present 85th percentile delivery bands to stakeholders during roadmap planning.',
+      'Track throughput stability using weekly spectral charts.'
+    ],
+    frameworkRef: 'Actionable Agile Metrics (Daniel Vacanti)'
+  },
 
-  // --- PRODUCT OWNER (PO) TOPICS ---
+  // ===============================================
+  // --- PRODUCT OWNER (PO) TOPICS (BASICS / INTERMEDIATE / ADVANCED) ---
+  // ===============================================
   {
     id: 'po_basics_1',
     role: 'product-owner' as const,
@@ -113,6 +248,26 @@ export const KNOWLEDGE_TOPICS = [
     frameworkRef: 'Scrum Guide 2020 & Agile Alliance'
   },
   {
+    id: 'po_basics_2',
+    role: 'product-owner' as const,
+    level: 'Basics' as const,
+    title: 'User Story Anatomy & Acceptance Criteria Fundamentals',
+    subtitle: 'User Role, Feature Benefit & Testable Criteria',
+    summary: 'Crafting user stories that clearly articulate Who, What, and Why while establishing objective acceptance criteria.',
+    keyTakeaways: [
+      'User Story Template: "As a [User Role], I want [Feature Action], So that [Business Benefit]".',
+      'Acceptance Criteria define the boundaries of the user story and confirm when it is complete.',
+      'Stories are negotiable invitations to conversation between PO and Developers.'
+    ],
+    bestPractices: [
+      'Focus on the user perspective, avoiding technical implementation jargon in story summaries.',
+      'Keep stories small enough to complete within 2-3 development days.'
+    ],
+    frameworkRef: 'Agile Product Ownership Guide'
+  },
+
+  // --- PRODUCT OWNER INTERMEDIATE TOPICS ---
+  {
     id: 'po_inter_1',
     role: 'product-owner' as const,
     level: 'Intermediate' as const,
@@ -131,6 +286,26 @@ export const KNOWLEDGE_TOPICS = [
     frameworkRef: 'BDD Guide & User Story Mapping'
   },
   {
+    id: 'po_inter_2',
+    role: 'product-owner' as const,
+    level: 'Intermediate' as const,
+    title: 'Vertical Story Slicing Techniques',
+    subtitle: 'Decomposing Epics into Small Value Slices',
+    summary: 'Slicing monolithic epics vertically across all architectural layers so each slice delivers end-to-end user value.',
+    keyTakeaways: [
+      'Vertical Slicing: Slicing by workflow step, business rule variation, or input data type.',
+      'Avoid Horizontal Slicing (e.g. building DB layer in Sprint 1, UI in Sprint 2).',
+      'Small vertical slices reduce integration risk and enable fast user feedback.'
+    ],
+    bestPractices: [
+      'Slice by happy path first (MVP Slice 1), followed by error handling edge cases.',
+      'Target 2-3 story points maximum per refined user story.'
+    ],
+    frameworkRef: 'Humanizing Work Story Slicing Cheat Sheet'
+  },
+
+  // --- PRODUCT OWNER ADVANCED TOPICS ---
+  {
     id: 'po_adv_1',
     role: 'product-owner' as const,
     level: 'Advanced' as const,
@@ -148,8 +323,28 @@ export const KNOWLEDGE_TOPICS = [
     ],
     frameworkRef: 'SAFe 6.0 WSJF & Product Management Handbook'
   },
+  {
+    id: 'po_adv_2',
+    role: 'product-owner' as const,
+    level: 'Advanced' as const,
+    title: 'Cost of Delay (CoD) Economic Modeling',
+    subtitle: 'Quantifying Urgency & Financial Impact of Delays',
+    summary: 'Understanding the true economic cost of delaying feature delivery over 3-month release cycles.',
+    keyTakeaways: [
+      'Cost of Delay combines User Value, Time Criticality, and Risk Reduction / Opportunity Value.',
+      'Standard CoD vs Peak CoD: Missing holiday launch dates incurs exponential Cost of Delay.',
+      'Economics-based backlog ordering replaces executive political arguments.'
+    ],
+    bestPractices: [
+      'Calculate CoD per week of delay for top 5 strategic backlog initiatives.',
+      'Prioritize items with steep Cost of Delay curves first.'
+    ],
+    frameworkRef: 'Reinertsen Product Development Flow'
+  },
 
-  // --- PRODUCT MANAGER (PM) TOPICS ---
+  // ===============================================
+  // --- PRODUCT MANAGER (PM) TOPICS (BASICS / INTERMEDIATE / ADVANCED) ---
+  // ===============================================
   {
     id: 'pm_basics_1',
     role: 'product-manager' as const,
@@ -169,6 +364,26 @@ export const KNOWLEDGE_TOPICS = [
     frameworkRef: 'Inspired (Marty Cagan) & Strategyzer'
   },
   {
+    id: 'pm_basics_2',
+    role: 'product-manager' as const,
+    level: 'Basics' as const,
+    title: 'North Star Metric & Value Proposition Canvas',
+    subtitle: 'Aligning Product Value with Long-Term Customer Retention',
+    summary: 'Formulating a North Star Metric that captures customer value delivery and drives organizational alignment.',
+    keyTakeaways: [
+      'North Star Metric represents key customer value (e.g. Spotify: Time Spent Listening).',
+      'Value Proposition Canvas maps Customer Pains/Gains to Product Pain Relievers/Gain Creators.',
+      'Input Metrics feed into the North Star Metric to guide weekly squad priorities.'
+    ],
+    bestPractices: [
+      'Ensure the North Star Metric directly correlates with long-term customer retention.',
+      'Communicate the North Star Metric across all product and engineering squads.'
+    ],
+    frameworkRef: 'Amplitude North Star Playbook'
+  },
+
+  // --- PRODUCT MANAGER INTERMEDIATE TOPICS ---
+  {
     id: 'pm_inter_1',
     role: 'product-manager' as const,
     level: 'Intermediate' as const,
@@ -187,6 +402,26 @@ export const KNOWLEDGE_TOPICS = [
     frameworkRef: 'Measure What Matters (John Doerr) & Continuous Discovery Habits'
   },
   {
+    id: 'pm_inter_2',
+    role: 'product-manager' as const,
+    level: 'Intermediate' as const,
+    title: 'Continuous Customer Discovery Habits (Teresa Torres)',
+    subtitle: 'Weekly Discovery Interviews & Opportunity Solution Trees',
+    summary: 'Establishing continuous customer discovery habits to test assumptions before committing engineering resources.',
+    keyTakeaways: [
+      'Conduct 2 customer interviews per week as a continuous habit.',
+      'Map opportunities using Opportunity Solution Trees (Outcome -> Opportunity -> Solution -> Experiment).',
+      'Test solution assumptions using rapid wireframe prototypes rather than full software builds.'
+    ],
+    bestPractices: [
+      'Include a Product Manager, Product Owner, and Tech Lead in discovery interview loops.',
+      'Focus interview questions on past real user behaviors rather than future hypothetical opinions.'
+    ],
+    frameworkRef: 'Continuous Discovery Habits (Teresa Torres)'
+  },
+
+  // --- PRODUCT MANAGER ADVANCED TOPICS ---
+  {
     id: 'pm_adv_1',
     role: 'product-manager' as const,
     level: 'Advanced' as const,
@@ -203,6 +438,24 @@ export const KNOWLEDGE_TOPICS = [
       'Optimize the Time-to-Value (TTV) onboarding funnel to maximize user activation.'
     ],
     frameworkRef: 'Product-Led Growth (OpenView) & Reforge Product Strategy'
+  },
+  {
+    id: 'pm_adv_2',
+    role: 'product-manager' as const,
+    level: 'Advanced' as const,
+    title: 'SaaS Unit Economics & Portfolio Horizon Strategy',
+    subtitle: 'LTV:CAC Ratios, Net Revenue Retention & McKinsey 3 Horizons',
+    summary: 'Mastering SaaS business models, unit economics optimization, and managing product portfolios across McKinsey 3 Horizons.',
+    keyTakeaways: [
+      'LTV:CAC Ratio >= 3:1 is required for profitable SaaS scaling; Payback Period should be < 12 months.',
+      'Net Revenue Retention (NRR) > 110% drives exponential compound revenue growth.',
+      'McKinsey 3 Horizons: Horizon 1 (Core Cash Cow 70%), Horizon 2 (Growth 20%), Horizon 3 (Bets 10%).'
+    ],
+    bestPractices: [
+      'Calculate Net Revenue Retention monthly to evaluate expansion upsells.',
+      'Protect Horizon 3 innovation budgets from short-term Horizon 1 cost cuts.'
+    ],
+    frameworkRef: 'Reforge Growth Series & McKinsey Strategy'
   }
 ];
 
