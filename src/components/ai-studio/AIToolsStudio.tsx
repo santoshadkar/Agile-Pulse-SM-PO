@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { AI_TOOL_PROMPTS } from '../../data/mockData';
-import type { AIToolPrompt } from '../../types';
+import { RETRO_THEMES } from '../../data/roleGuides';
+import type { AIToolPrompt, RetroThemeId } from '../../types';
 import { 
   Sparkles, 
   Bot, 
@@ -11,7 +12,8 @@ import {
   FileText, 
   Terminal, 
   Wand2,
-  Share2
+  Share2,
+  Anchor
 } from 'lucide-react';
 
 export const AIToolsStudio: React.FC = () => {
@@ -19,6 +21,7 @@ export const AIToolsStudio: React.FC = () => {
   const [selectedToolId, setSelectedToolId] = useState<string>(
     activeRole === 'scrum-master' ? 'ai_retro_gen' : activeRole === 'product-owner' ? 'ai_story_gherkin' : 'ai_pm_vision_strat'
   );
+  const [selectedRetroTheme, setSelectedRetroTheme] = useState<RetroThemeId>('sailboat');
   const [userInput, setUserInput] = useState<string>('');
   const [aiOutput, setAiOutput] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -27,6 +30,7 @@ export const AIToolsStudio: React.FC = () => {
 
   const availableTools = AI_TOOL_PROMPTS.filter(t => t.role === 'all' || t.role === activeRole);
   const currentTool = availableTools.find(t => t.id === selectedToolId) || availableTools[0] || AI_TOOL_PROMPTS[0];
+  const activeRetroTheme = RETRO_THEMES.find(t => t.id === selectedRetroTheme) || RETRO_THEMES[0];
 
   const handleToolSelect = (tool: AIToolPrompt) => {
     setSelectedToolId(tool.id);
@@ -47,34 +51,36 @@ export const AIToolsStudio: React.FC = () => {
       let result = '';
 
       if (currentTool.id === 'ai_retro_gen') {
-        result = `🚀 AI RETROSPECTIVE FACILITATOR REPORT
---------------------------------------------------
-🎯 Recommended Retro Format: "The Sailboat Retrospective"
-• Wind (What pushed us forward): High collaboration during payment refactoring.
-• Anchors (What held us back): QA environment server downtime on Day 6.
-• Rocks (Potential risks ahead): Sprint 25 API dependency with Core Banking team.
-• Sun (Appreciation): Alex Rivera resolved 3D-Secure timeout in under 4 hours!
+        result = `🚀 AI RETROSPECTIVE FACILITATOR REPORT (${activeRetroTheme.name.toUpperCase()})
+Metaphor: ${activeRetroTheme.metaphor}
+----------------------------------------------------------------------
+${activeRetroTheme.categories.map(cat => `${cat.name}:
+• Items identified under ${cat.description}`).join('\n\n')}
 
-💡 Top Action Item Experiment:
-1. Implement automated QA environment status health-check alerts in Slack (#eng-alerts).`;
+💡 High-Impact Action Item Experiment for Next Sprint:
+1. Implement automated QA environment health checks to prevent Day-6 deployment delays.
+2. Enforce 15-minute timebox on Daily Standup walking the board right-to-left.`;
       } else if (currentTool.id === 'ai_story_gherkin') {
-        result = `📝 BDD USER STORY & ACCEPTANCE CRITERIA
---------------------------------------------------
+        result = `📝 BDD USER STORY & ACCEPTANCE CRITERIA (INVEST COMPLIANT)
+----------------------------------------------------------------------
 User Story:
 As a Recurring Subscription Customer,
 I want to save multiple payment methods and specify a primary card,
 So that my monthly renewal payments process without service interruption.
 
+INVEST Quality Verification:
+[✓] Independent  [✓] Negotiable  [✓] Valuable  [✓] Estimable (3 pts)  [✓] Small  [✓] Testable
+
 Acceptance Criteria (Gherkin BDD Syntax):
 Scenario: Successfully setting a primary payment method
   Given the user is on the Checkout Account Settings page
-  And has 2 valid credit cards saved
-  When the user toggles "Set as Primary" on Card Ending in 4242
+  And has 2 valid credit cards saved in Stripe Vault
+  When the user toggles "Set as Primary" on Card ending in 4242
   Then the system updates the primary payment token in Stripe API
   And displays notification "Primary card updated for auto-renewal".`;
       } else if (currentTool.id === 'ai_pm_vision_strat') {
         result = `🎯 PRODUCT VISION & STRATEGY CANVAS
---------------------------------------------------
+----------------------------------------------------------------------
 Product Vision (Aspirational Horizon):
 "To empower global financial institutions with zero-friction, real-time cross-border settlement infrastructure that eliminates payment reconciliation latency."
 
@@ -84,7 +90,7 @@ Unique Value Proposition: 100x faster transaction clearance with guaranteed 99.9
 North Star Metric: Monthly Settled Volume ($ Volume) with D30 Retention > 80%.`;
       } else if (currentTool.id === 'ai_pm_okr_roadmap') {
         result = `🗺️ OUTCOME ROADMAP & OKR ALIGNMENT MATRIX
---------------------------------------------------
+----------------------------------------------------------------------
 Objective: Accelerate SaaS Onboarding Activation & Double Revenue Growth
 
 Now Horizon (Sprint 24 - 26):
@@ -96,7 +102,7 @@ Next Horizon (Q4 Horizon):
 • Feature: Multi-Tenant RBAC Audit Log Export.`;
       } else {
         result = `⚡ AI ANALYSIS RESULT (${currentTool.name.toUpperCase()})
---------------------------------------------------
+----------------------------------------------------------------------
 Inputs Evaluated: "${userInput}"
 
 Key Recommendations:
@@ -218,6 +224,32 @@ Key Recommendations:
                 Reset Example Input
               </button>
             </div>
+
+            {/* Retrospective Theme Selector if AI Retro Facilitator is active */}
+            {currentTool.id === 'ai_retro_gen' && (
+              <div className="p-4 bg-slate-900/90 rounded-xl border border-violet-500/30 space-y-2">
+                <label className="text-xs font-bold text-violet-300 flex items-center gap-1.5">
+                  <Anchor className="w-4 h-4 text-violet-400" />
+                  Select Retrospective Facilitation Theme:
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  {RETRO_THEMES.map((theme) => (
+                    <button
+                      key={theme.id}
+                      type="button"
+                      onClick={() => setSelectedRetroTheme(theme.id)}
+                      className={`p-2 rounded-xl border text-center text-xs transition-all ${
+                        selectedRetroTheme === theme.id
+                          ? 'bg-violet-600/30 border-violet-500 text-white font-bold'
+                          : 'bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800'
+                      }`}
+                    >
+                      <span className="block truncate">{theme.name.split(' ')[0]}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <textarea
               rows={4}

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import type { FrameworkDomain, AssessmentResult } from '../../types';
-import { ASSESSMENT_QUESTIONS } from '../../data/mockData';
+import { FORTY_ASSESSMENT_QUESTIONS, DOMAIN_METADATA } from '../../data/assessmentBank';
 import confetti from 'canvas-confetti';
 import { 
   Award, 
@@ -32,10 +32,10 @@ export const SelfAssessment: React.FC = () => {
   const [latestResult, setLatestResult] = useState<AssessmentResult | null>(null);
 
   const filteredQuestions = selectedDomainFilter === 'all'
-    ? ASSESSMENT_QUESTIONS
-    : ASSESSMENT_QUESTIONS.filter(q => q.domain === selectedDomainFilter);
+    ? FORTY_ASSESSMENT_QUESTIONS
+    : FORTY_ASSESSMENT_QUESTIONS.filter(q => q.domain === selectedDomainFilter);
 
-  const currentQ = filteredQuestions[currentQuestionIndex] || ASSESSMENT_QUESTIONS[0];
+  const currentQ = filteredQuestions[currentQuestionIndex] || FORTY_ASSESSMENT_QUESTIONS[0];
 
   const handleOptionSelect = (questionId: string, optionIndex: number) => {
     if (userAnswers[questionId] !== undefined) return;
@@ -53,21 +53,25 @@ export const SelfAssessment: React.FC = () => {
 
   const calculateAndFinishAssessment = () => {
     const domainScores: Record<FrameworkDomain, number> = {
-      scrum: 0,
-      agile: 0,
-      kanban: 0,
-      scrumban: 0,
-      scaling: 0,
-      'product-strategy': 0
+      'scrum-framework': 0,
+      'agile-principles': 0,
+      'kanban-flow': 0,
+      'scrumban-hybrid': 0,
+      'scaling-agile': 0,
+      'product-ownership': 0,
+      'product-strategy': 0,
+      'ai-augmented-agile': 0
     };
 
     const domainTotals: Record<FrameworkDomain, number> = {
-      scrum: 0,
-      agile: 0,
-      kanban: 0,
-      scrumban: 0,
-      scaling: 0,
-      'product-strategy': 0
+      'scrum-framework': 0,
+      'agile-principles': 0,
+      'kanban-flow': 0,
+      'scrumban-hybrid': 0,
+      'scaling-agile': 0,
+      'product-ownership': 0,
+      'product-strategy': 0,
+      'ai-augmented-agile': 0
     };
 
     filteredQuestions.forEach(q => {
@@ -78,16 +82,18 @@ export const SelfAssessment: React.FC = () => {
     });
 
     const finalDomainScores: Record<FrameworkDomain, number> = {
-      scrum: domainTotals.scrum ? Math.round((domainScores.scrum / domainTotals.scrum) * 100) : 85,
-      agile: domainTotals.agile ? Math.round((domainScores.agile / domainTotals.agile) * 100) : 90,
-      kanban: domainTotals.kanban ? Math.round((domainScores.kanban / domainTotals.kanban) * 100) : 80,
-      scrumban: domainTotals.scrumban ? Math.round((domainScores.scrumban / domainTotals.scrumban) * 100) : 85,
-      scaling: domainTotals.scaling ? Math.round((domainScores.scaling / domainTotals.scaling) * 100) : 75,
-      'product-strategy': domainTotals['product-strategy'] ? Math.round((domainScores['product-strategy'] / domainTotals['product-strategy']) * 100) : 88
+      'scrum-framework': domainTotals['scrum-framework'] ? Math.round((domainScores['scrum-framework'] / domainTotals['scrum-framework']) * 100) : 85,
+      'agile-principles': domainTotals['agile-principles'] ? Math.round((domainScores['agile-principles'] / domainTotals['agile-principles']) * 100) : 90,
+      'kanban-flow': domainTotals['kanban-flow'] ? Math.round((domainScores['kanban-flow'] / domainTotals['kanban-flow']) * 100) : 80,
+      'scrumban-hybrid': domainTotals['scrumban-hybrid'] ? Math.round((domainScores['scrumban-hybrid'] / domainTotals['scrumban-hybrid']) * 100) : 85,
+      'scaling-agile': domainTotals['scaling-agile'] ? Math.round((domainScores['scaling-agile'] / domainTotals['scaling-agile']) * 100) : 75,
+      'product-ownership': domainTotals['product-ownership'] ? Math.round((domainScores['product-ownership'] / domainTotals['product-ownership']) * 100) : 88,
+      'product-strategy': domainTotals['product-strategy'] ? Math.round((domainScores['product-strategy'] / domainTotals['product-strategy']) * 100) : 92,
+      'ai-augmented-agile': domainTotals['ai-augmented-agile'] ? Math.round((domainScores['ai-augmented-agile'] / domainTotals['ai-augmented-agile']) * 100) : 95
     };
 
     const overallPct = Math.round(
-      Object.values(finalDomainScores).reduce((a, b) => a + b, 0) / 6
+      Object.values(finalDomainScores).reduce((a, b) => a + b, 0) / 8
     );
 
     const passedDomains = Object.entries(finalDomainScores)
@@ -112,8 +118,8 @@ export const SelfAssessment: React.FC = () => {
 
     try {
       confetti({
-        particleCount: 100,
-        spread: 70,
+        particleCount: 120,
+        spread: 80,
         origin: { y: 0.6 }
       });
     } catch (e) {
@@ -129,14 +135,16 @@ export const SelfAssessment: React.FC = () => {
     setLatestResult(null);
   };
 
-  const domainLabels: Record<FrameworkDomain, { name: string; color: string; desc: string }> = {
-    scrum: { name: 'Scrum Framework', color: 'text-cyan-400', desc: 'Events, Artifacts, Roles & Empiricism' },
-    agile: { name: 'Agile Principles', color: 'text-emerald-400', desc: 'Agile Manifesto Values & Mindset' },
-    kanban: { name: 'Kanban & Flow', color: 'text-purple-400', desc: 'WIP Limits, Bottlenecks & Lead/Cycle Time' },
-    scrumban: { name: 'Scrumban Hybrid', color: 'text-amber-400', desc: 'Pull Systems, On-demand Replenishment' },
-    scaling: { name: 'Scaling Agile', color: 'text-pink-400', desc: 'SAFe 6.0, LeSS, Nexus & PI Planning' },
-    'product-strategy': { name: 'Product Strategy & PM', color: 'text-indigo-400', desc: 'Vision, Roadmapping, OKRs & Growth' }
-  };
+  const allDomainsKeys: FrameworkDomain[] = [
+    'scrum-framework',
+    'agile-principles',
+    'kanban-flow',
+    'scrumban-hybrid',
+    'scaling-agile',
+    'product-ownership',
+    'product-strategy',
+    'ai-augmented-agile'
+  ];
 
   return (
     <div className="space-y-6">
@@ -148,62 +156,62 @@ export const SelfAssessment: React.FC = () => {
               <Award className="w-7 h-7" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Agile & Product Self-Assessment Engine</h2>
+              <h2 className="text-xl font-bold text-white">40-Question 8-Dimension Self-Assessment Suite</h2>
               <p className="text-xs text-slate-400 mt-1">
-                Evaluate knowledge across Scrum, Agile Manifesto, Kanban, Scrumban, Scaling Frameworks & Product Strategy
+                Evaluates mastery across Scrum 2020, Agile Principles, Kanban, Scrumban, SAFe Scaling, Product Ownership, Product Strategy & AI-Augmented Agile
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <span className="px-3 py-1 text-xs rounded-full bg-slate-900 text-amber-400 border border-amber-500/30 font-semibold">
-              6 Core Domains Included
+              40 Questions • 8 Dimensions
             </span>
           </div>
         </div>
       </div>
 
-      {/* Domain Filters */}
+      {/* 8 Domain Filter Chips */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2">
         <button
           onClick={() => { setSelectedDomainFilter('all'); restartAssessment(); }}
           className={`px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
             selectedDomainFilter === 'all'
-              ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
+              ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
               : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
           }`}
         >
-          All 6 Framework Domains
+          All 8 Dimensions ({FORTY_ASSESSMENT_QUESTIONS.length})
         </button>
-        {(['scrum', 'agile', 'kanban', 'scrumban', 'scaling', 'product-strategy'] as FrameworkDomain[]).map(dom => (
+        {allDomainsKeys.map(dom => (
           <button
             key={dom}
             onClick={() => { setSelectedDomainFilter(dom); restartAssessment(); }}
             className={`px-3 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
               selectedDomainFilter === dom
-                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
+                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
                 : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
             }`}
           >
-            {domainLabels[dom].name}
+            {DOMAIN_METADATA[dom].name}
           </button>
         ))}
       </div>
 
-      {/* Main Assessment Container */}
+      {/* Main Assessment Engine */}
       {!isTestCompleted ? (
         <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-6">
           {/* Header Progress */}
           <div className="flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
-              <span className={`font-bold ${domainLabels[currentQ.domain]?.color || 'text-amber-400'}`}>
-                [{domainLabels[currentQ.domain]?.name || currentQ.domain}]
+              <span className={`font-bold ${DOMAIN_METADATA[currentQ.domain]?.color || 'text-amber-400'}`}>
+                [{DOMAIN_METADATA[currentQ.domain]?.name || currentQ.domain}]
               </span>
               <span className="text-slate-400">Question {currentQuestionIndex + 1} of {filteredQuestions.length}</span>
             </div>
-            <div className="w-36 h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div className="w-40 h-2 bg-slate-800 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-amber-500 to-cyan-500 transition-all duration-300"
+                className="h-full bg-gradient-to-r from-amber-500 via-cyan-500 to-purple-500 transition-all duration-300"
                 style={{ width: `${((currentQuestionIndex + 1) / filteredQuestions.length) * 100}%` }}
               ></div>
             </div>
@@ -215,7 +223,7 @@ export const SelfAssessment: React.FC = () => {
               <BrainCircuit className="w-3.5 h-3.5" />
               Real-World Scenario Challenge
             </div>
-            <p className="text-xs text-slate-300 italic">{currentQ.scenario}</p>
+            <p className="text-xs text-slate-300 italic leading-relaxed">{currentQ.scenario}</p>
           </div>
 
           {/* Question Text */}
@@ -234,7 +242,7 @@ export const SelfAssessment: React.FC = () => {
 
               if (hasAnswered) {
                 if (isCorrect) {
-                  btnStyle = 'bg-emerald-500/20 border-emerald-500/60 text-emerald-200 shadow-md shadow-emerald-500/10';
+                  btnStyle = 'bg-emerald-500/20 border-emerald-500/60 text-emerald-200 shadow-md shadow-emerald-500/10 font-semibold';
                 } else if (isSelected && !isCorrect) {
                   btnStyle = 'bg-rose-500/20 border-rose-500/60 text-rose-200';
                 } else {
@@ -254,7 +262,7 @@ export const SelfAssessment: React.FC = () => {
                   }`}>
                     {String.fromCharCode(65 + idx)}
                   </span>
-                  <span className="flex-1">{optionText}</span>
+                  <span className="flex-1 leading-relaxed">{optionText}</span>
                   {hasAnswered && isCorrect && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
                   {hasAnswered && isSelected && !isCorrect && <XCircle className="w-4 h-4 text-rose-400 shrink-0" />}
                 </button>
@@ -266,7 +274,7 @@ export const SelfAssessment: React.FC = () => {
           {showExplanation[currentQ.id] && (
             <div className="p-4 bg-cyan-950/30 rounded-xl border border-cyan-500/40 text-xs space-y-1.5 animate-fadeIn">
               <div className="font-bold text-cyan-300 flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5" />
+                <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
                 Agile & Product Best Practice Explanation
               </div>
               <p className="text-slate-300 leading-relaxed">{currentQ.explanation}</p>
@@ -280,20 +288,20 @@ export const SelfAssessment: React.FC = () => {
                 onClick={handleNextQuestion}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all"
               >
-                <span>{currentQuestionIndex < filteredQuestions.length - 1 ? 'Next Scenario' : 'View Assessment Scorecard'}</span>
+                <span>{currentQuestionIndex < filteredQuestions.length - 1 ? 'Next Scenario' : 'View 8-Dimension Scorecard'}</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           )}
         </div>
       ) : (
-        /* Completed Scorecard & Radar View */
+        /* Completed Scorecard & 8-Dimension Radar View */
         <div className="glass-card p-6 rounded-2xl border border-amber-500/40 space-y-6 animate-fadeIn">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
             <div>
-              <span className="text-xs text-amber-400 font-semibold uppercase tracking-wider">ASSESSMENT COMPLETED</span>
-              <h3 className="text-2xl font-bold text-white mt-1">Your Agile & Product Mastery Profile</h3>
-              <p className="text-xs text-slate-400">Scorecard registered for role: <span className="text-white capitalize">{activeRole}</span></p>
+              <span className="text-xs text-amber-400 font-semibold uppercase tracking-wider">8-DIMENSION ASSESSMENT COMPLETED</span>
+              <h3 className="text-2xl font-bold text-white mt-1">Your Agile & Product Mastery Scorecard</h3>
+              <p className="text-xs text-slate-400">Scorecard registered for role: <span className="text-white capitalize font-semibold">{activeRole}</span></p>
             </div>
 
             <div className="flex items-center gap-4">
@@ -312,14 +320,14 @@ export const SelfAssessment: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Domain Radar Chart */}
+            {/* 8-Dimension Radar Chart */}
             <div className="p-4 bg-slate-900/60 rounded-xl border border-slate-800 space-y-2">
-              <h4 className="text-xs font-bold text-white text-center">6-Domain Knowledge Distribution</h4>
-              <div className="h-64 w-full">
+              <h4 className="text-xs font-bold text-white text-center">8-Dimension Knowledge Distribution</h4>
+              <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart cx="50%" cy="50%" outerRadius="80%" data={
+                  <RadarChart cx="50%" cy="50%" outerRadius="75%" data={
                     Object.entries(latestResult?.domainScores || {}).map(([key, val]) => ({
-                      domain: domainLabels[key as FrameworkDomain]?.name || key,
+                      domain: DOMAIN_METADATA[key as FrameworkDomain]?.name || key,
                       score: val,
                       fullMark: 100
                     }))
@@ -334,19 +342,19 @@ export const SelfAssessment: React.FC = () => {
             </div>
 
             {/* Scorecard Table & Recommendations */}
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold text-white">Domain Breakdown</h4>
-              <div className="space-y-2">
+            <div className="space-y-3">
+              <h4 className="text-xs font-bold text-white">8-Dimension Breakdown</h4>
+              <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                 {Object.entries(latestResult?.domainScores || {}).map(([key, score]) => {
                   const domKey = key as FrameworkDomain;
-                  const label = domainLabels[domKey];
+                  const label = DOMAIN_METADATA[domKey];
                   return (
                     <div key={key} className="p-3 bg-slate-900/80 rounded-xl border border-slate-800 flex items-center justify-between text-xs">
                       <div>
                         <span className="font-semibold text-white block">{label?.name || key}</span>
-                        <span className="text-[10px] text-slate-400">{label?.desc || ''}</span>
+                        <span className="text-[10px] text-slate-400 line-clamp-1">{label?.desc || ''}</span>
                       </div>
-                      <div className="text-right">
+                      <div className="text-right shrink-0 ml-2">
                         <span className={`font-bold ${score >= 75 ? 'text-emerald-400' : 'text-amber-400'}`}>
                           {score}%
                         </span>

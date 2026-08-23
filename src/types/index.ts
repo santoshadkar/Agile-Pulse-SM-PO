@@ -29,19 +29,32 @@ export interface PMCompetency {
 
 export type KnowledgeLevel = 'Basics' | 'Intermediate' | 'Advanced';
 
-export interface KnowledgeTopic {
-  id: string;
+export interface RoleDeepGuide {
   role: UserRole;
-  level: KnowledgeLevel;
   title: string;
-  subtitle: string;
-  summary: string;
-  keyTakeaways: string[];
-  bestPractices: string[];
-  frameworkRef?: string;
+  mission: string;
+  whyVitalToday: string[];
+  aiInScaledFrameworks: {
+    title: string;
+    useCases: { title: string; desc: string; scaledBenefit: string }[];
+  };
+  eventExpectations: {
+    event: string;
+    roleAccountability: string;
+    keyPreparation: string;
+    antipatternsToAvoid: string;
+  }[];
 }
 
-export type FrameworkDomain = 'scrum' | 'agile' | 'kanban' | 'scrumban' | 'scaling' | 'product-strategy';
+export type FrameworkDomain = 
+  | 'scrum-framework'
+  | 'agile-principles'
+  | 'kanban-flow'
+  | 'scrumban-hybrid'
+  | 'scaling-agile'
+  | 'product-ownership'
+  | 'product-strategy'
+  | 'ai-augmented-agile';
 
 export interface AssessmentQuestion {
   id: string;
@@ -66,7 +79,7 @@ export interface ScenarioItem {
   id: string;
   targetRole: UserRole | 'all';
   title: string;
-  framework: FrameworkDomain;
+  framework: string;
   complexity: 'Beginner' | 'Intermediate' | 'Advanced' | 'Master';
   description: string;
   context: string;
@@ -86,6 +99,15 @@ export interface ScenarioAttempt {
   score: number;
   aiCoachingText: string;
   timestamp: string;
+}
+
+export type RetroThemeId = 'sailboat' | 'starfish' | 'four-ls' | 'mountain' | 'racecar';
+
+export interface RetroTheme {
+  id: RetroThemeId;
+  name: string;
+  metaphor: string;
+  categories: { key: string; name: string; icon: string; description: string }[];
 }
 
 export type JiraServerType = 'cloud' | 'data-center';

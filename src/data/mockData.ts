@@ -2,7 +2,6 @@ import type {
   SMCompetency, 
   POCompetency, 
   PMCompetency,
-  KnowledgeTopic,
   AssessmentQuestion, 
   ScenarioItem, 
   JiraConfig, 
@@ -39,12 +38,12 @@ export const INITIAL_PM_COMPETENCY: PMCompetency = {
   gtmExecution: 82
 };
 
-export const KNOWLEDGE_TOPICS: KnowledgeTopic[] = [
+export const KNOWLEDGE_TOPICS = [
   // --- SCRUM MASTER (SM) TOPICS ---
   {
     id: 'sm_basics_1',
-    role: 'scrum-master',
-    level: 'Basics',
+    role: 'scrum-master' as const,
+    level: 'Basics' as const,
     title: 'Scrum 2020 Framework Core Fundamentals',
     subtitle: '3 Roles, 5 Events, 3 Artifacts & Empiricism',
     summary: 'Scrum is a lightweight framework that helps people, teams and organizations generate value through adaptive solutions for complex problems.',
@@ -61,8 +60,8 @@ export const KNOWLEDGE_TOPICS: KnowledgeTopic[] = [
   },
   {
     id: 'sm_inter_1',
-    role: 'scrum-master',
-    level: 'Intermediate',
+    role: 'scrum-master' as const,
+    level: 'Intermediate' as const,
     title: 'Facilitation & Continuous Team Health',
     subtitle: 'Sailboat Retros, 5 Whys & Spotify Safety Index',
     summary: 'High-performing Scrum Teams require psychological safety and engaging facilitation techniques to turn retrospective feedback into actionable continuous improvements.',
@@ -79,8 +78,8 @@ export const KNOWLEDGE_TOPICS: KnowledgeTopic[] = [
   },
   {
     id: 'sm_adv_1',
-    role: 'scrum-master',
-    level: 'Advanced',
+    role: 'scrum-master' as const,
+    level: 'Advanced' as const,
     title: 'Kanban Flow Metrics & Scaled Agile (SAFe/LeSS)',
     subtitle: 'WIP Limits, Lead/Cycle Time, CFD & PI Planning',
     summary: 'Advanced Scrum Masters master flow optimization via Kanban metrics and coordinate cross-team dependencies across Scaled Agile Release Trains (ARTs).',
@@ -99,8 +98,8 @@ export const KNOWLEDGE_TOPICS: KnowledgeTopic[] = [
   // --- PRODUCT OWNER (PO) TOPICS ---
   {
     id: 'po_basics_1',
-    role: 'product-owner',
-    level: 'Basics',
+    role: 'product-owner' as const,
+    level: 'Basics' as const,
     title: 'Product Backlog Management & Value Maximization',
     subtitle: 'Product Goals, Refinement & INVEST Criteria',
     summary: 'The Product Owner is accountable for maximizing the value of the product resulting from the work of the Scrum Team.',
@@ -117,8 +116,8 @@ export const KNOWLEDGE_TOPICS: KnowledgeTopic[] = [
   },
   {
     id: 'po_inter_1',
-    role: 'product-owner',
-    level: 'Intermediate',
+    role: 'product-owner' as const,
+    level: 'Intermediate' as const,
     title: 'BDD Gherkin Acceptance Criteria & Story Mapping',
     subtitle: 'Given/When/Then BDD Syntax & User Journey Mapping',
     summary: 'Bridge the gap between customer expectations and engineering implementation by crafting precise Behavior-Driven Development (BDD) acceptance criteria.',
@@ -135,8 +134,8 @@ export const KNOWLEDGE_TOPICS: KnowledgeTopic[] = [
   },
   {
     id: 'po_adv_1',
-    role: 'product-owner',
-    level: 'Advanced',
+    role: 'product-owner' as const,
+    level: 'Advanced' as const,
     title: 'Prioritization Matrices (WSJF / RICE / Kano)',
     subtitle: 'Weighted Shortest Job First, Cost of Delay & Feature ROI',
     summary: 'Master quantitative backlog prioritization frameworks to evaluate business value, time criticality, and risk reduction against engineering effort.',
@@ -155,8 +154,8 @@ export const KNOWLEDGE_TOPICS: KnowledgeTopic[] = [
   // --- PRODUCT MANAGER (PM) TOPICS ---
   {
     id: 'pm_basics_1',
-    role: 'product-manager',
-    level: 'Basics',
+    role: 'product-manager' as const,
+    level: 'Basics' as const,
     title: 'Product Vision, Strategy & Customer Discovery',
     subtitle: 'Product Discovery, Value Proposition & Market Fits',
     summary: 'The Product Manager defines product vision, market strategy, customer positioning, and aligns long-term business goals with product capabilities.',
@@ -173,8 +172,8 @@ export const KNOWLEDGE_TOPICS: KnowledgeTopic[] = [
   },
   {
     id: 'pm_inter_1',
-    role: 'product-manager',
-    level: 'Intermediate',
+    role: 'product-manager' as const,
+    level: 'Intermediate' as const,
     title: 'OKR Alignment & Outcome-Based Roadmapping',
     subtitle: 'Objectives & Key Results, Now/Next/Later Roadmaps',
     summary: 'Shift from output-based roadmaps (feature delivery dates) to outcome-based roadmaps tied to strategic company OKRs.',
@@ -191,8 +190,8 @@ export const KNOWLEDGE_TOPICS: KnowledgeTopic[] = [
   },
   {
     id: 'pm_adv_1',
-    role: 'product-manager',
-    level: 'Advanced',
+    role: 'product-manager' as const,
+    level: 'Advanced' as const,
     title: 'Product-Led Growth (PLG) & Product Analytics',
     subtitle: 'Retention Funnels, CAC/LTV, CSAT/NPS & GTM Execution',
     summary: 'Scale product adoption using product-driven acquisition, activation, retention, revenue, and referral (AARRR Pirate Metrics).',
@@ -210,11 +209,10 @@ export const KNOWLEDGE_TOPICS: KnowledgeTopic[] = [
 ];
 
 export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
-  // Scrum Framework
   {
     id: 'q_scrum_1',
-    domain: 'scrum',
-    domainName: 'Scrum Framework',
+    domain: 'scrum-framework',
+    domainName: 'Scrum 2020 Framework',
     scenario: 'During Sprint Planning, the Product Owner insists on adding 5 extra high-priority user stories into the Sprint Backlog after the Developers have already reached maximum capacity.',
     question: 'According to the Scrum Guide 2020, how should the Scrum Master respond?',
     options: [
@@ -226,11 +224,9 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
     correctIndex: 1,
     explanation: 'The Scrum Guide 2020 states that Developers select items for the Sprint Backlog. Through discussion with the Product Owner, the Developers select items from the Product Backlog to include in the Sprint.'
   },
-
-  // Agile Principles
   {
     id: 'q_agile_1',
-    domain: 'agile',
+    domain: 'agile-principles',
     domainName: 'Agile Principles',
     scenario: 'A traditional project manager demands a static 12-month Gantt chart with fixed scope, fixed deadlines, and fixed budget for an exploratory microservice project.',
     question: 'Which core Agile Manifesto principle directly addresses this scenario?',
@@ -243,11 +239,9 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
     correctIndex: 1,
     explanation: 'Agile values responding to change over following a plan. In complex environments, detailed early plans are often inaccurate, whereas iterative delivery of working software yields real feedback.'
   },
-
-  // Kanban & Flow Metrics
   {
     id: 'q_kanban_1',
-    domain: 'kanban',
+    domain: 'kanban-flow',
     domainName: 'Kanban & Flow',
     scenario: 'A team using Kanban notices their "In Code Review" column regularly accumulates 15+ items while developers start new tasks from the "To Do" column.',
     question: 'What is the primary Kanban practice to solve this bottleneck?',
@@ -260,8 +254,6 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
     correctIndex: 1,
     explanation: 'Limiting Work In Progress (WIP) is a core Kanban practice. It prevents multitasking, reduces lead time, highlights bottlenecks, and encourages team members to collaborate on completing existing items before starting new ones.'
   },
-
-  // Product Strategy
   {
     id: 'q_prod_strat_1',
     domain: 'product-strategy',
@@ -284,7 +276,7 @@ export const SCENARIO_ITEMS: ScenarioItem[] = [
     id: 'scen_sm_1',
     targetRole: 'scrum-master',
     title: 'The Mid-Sprint Scope Surge',
-    framework: 'scrum',
+    framework: 'Scrum 2020',
     complexity: 'Intermediate',
     description: 'Day 4 of a 10-day Sprint: A senior VP contacts the Developers directly and requests an urgent feature addition for an enterprise client, bypassing the Product Owner.',
     context: 'The Developers are eager to please leadership and start refactoring code immediately without assessing impact on the Sprint Goal.',
@@ -314,7 +306,7 @@ export const SCENARIO_ITEMS: ScenarioItem[] = [
     id: 'scen_po_1',
     targetRole: 'product-owner',
     title: 'Balancing Technical Debt vs New Features',
-    framework: 'agile',
+    framework: 'Agile Manifesto',
     complexity: 'Advanced',
     description: 'The Lead Architect warns that legacy database schemas are causing performance degradation. Refactoring will take 2 full Sprints with zero visible user features.',
     context: 'Business leadership is pushing hard for 3 new revenue-generating features. How do you balance value and sustainability?',
@@ -338,7 +330,7 @@ export const SCENARIO_ITEMS: ScenarioItem[] = [
     id: 'scen_pm_1',
     targetRole: 'product-manager',
     title: 'Pivoting Strategy Based on Product Analytics & Churn',
-    framework: 'product-strategy',
+    framework: 'Product Strategy',
     complexity: 'Advanced',
     description: 'Q2 Product Analytics reveal a 25% user drop-off during user onboarding step 3, while user retention for completed onboarding is high (85%).',
     context: 'Sales demands launching a brand new Enterprise Reporting module. How do you prioritize resources as Product Manager?',
@@ -452,7 +444,7 @@ export const AI_TOOL_PROMPTS: AIToolPrompt[] = [
     name: 'AI Retrospective Facilitator',
     role: 'scrum-master',
     category: 'Facilitation',
-    description: 'Generates creative retro formats, icebreakers, and actionable continuous improvement items based on recent sprint health.',
+    description: 'Generates creative retro formats (Sailboat, Starfish, 4Ls, Mountain, Racecar) based on recent sprint health.',
     templateInput: 'Sprint 24 completed. Velocity was 38 pts (planned 40). We had 2 unexpected production bugs and API gateway delays.'
   },
   {

@@ -129,18 +129,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         facilitation: Math.min(100, prev.facilitation + 2),
         coaching: Math.min(100, prev.coaching + 3),
         impedimentRemoval: Math.min(100, prev.impedimentRemoval + 2),
-        flowMetrics: Math.min(100, Math.round((prev.flowMetrics + (result.domainScores.kanban || 75)) / 2)),
+        flowMetrics: Math.min(100, Math.round((prev.flowMetrics + (result.domainScores['kanban-flow'] || 75)) / 2)),
         teamHealth: Math.min(100, prev.teamHealth + 2),
-        scalingAgile: Math.min(100, Math.round((prev.scalingAgile + (result.domainScores.scaling || 70)) / 2))
+        scalingAgile: Math.min(100, Math.round((prev.scalingAgile + (result.domainScores['scaling-agile'] || 70)) / 2))
       }));
     } else if (activeRole === 'product-owner') {
       setPoCompetency(prev => ({
-        backlogRefinement: Math.min(100, Math.round((prev.backlogRefinement + (result.domainScores.scrum || 80)) / 2)),
+        backlogRefinement: Math.min(100, Math.round((prev.backlogRefinement + (result.domainScores['product-ownership'] || 80)) / 2)),
         valueOptimization: Math.min(100, prev.valueOptimization + 3),
         storyCrafting: Math.min(100, prev.storyCrafting + 2),
         prioritizationWSJF: Math.min(100, prev.prioritizationWSJF + 2),
         roadmapStrategy: Math.min(100, prev.roadmapStrategy + 2),
-        stakeholderMgmt: Math.min(100, Math.round((prev.stakeholderMgmt + (result.domainScores.agile || 75)) / 2))
+        stakeholderMgmt: Math.min(100, Math.round((prev.stakeholderMgmt + (result.domainScores['agile-principles'] || 75)) / 2))
       }));
     } else {
       setPmCompetency(prev => ({
