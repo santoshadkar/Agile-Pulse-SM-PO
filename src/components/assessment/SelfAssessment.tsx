@@ -46,7 +46,18 @@ export const SelfAssessment: React.FC = () => {
     ? roleQuestions
     : roleQuestions.filter(q => q.domain === selectedDomainFilter);
 
-  const currentQ = filteredQuestions[currentQuestionIndex] || roleQuestions[0];
+  // Ensure currentQ never accesses out-of-bounds index
+  const safeIndex = Math.min(currentQuestionIndex, Math.max(0, filteredQuestions.length - 1));
+  const currentQ = filteredQuestions[safeIndex] || roleQuestions[0];
+
+  const handleDomainFilterChange = (domain: FrameworkDomain | 'all') => {
+    setSelectedDomainFilter(domain);
+    setCurrentQuestionIndex(0);
+    setUserAnswers({});
+    setShowExplanation({});
+    setIsTestCompleted(false);
+    setLatestResult(null);
+  };
 
   const handleOptionSelect = (questionId: string, optionIndex: number) => {
     if (userAnswers[questionId] !== undefined) return;
@@ -55,7 +66,7 @@ export const SelfAssessment: React.FC = () => {
   };
 
   const handleNextQuestion = () => {
-    if (currentQuestionIndex < filteredQuestions.length - 1) {
+    if (safeIndex < filteredQuestions.length - 1) {
       setCurrentQuestionIndex(prev => prev + 1);
     } else {
       calculateAndFinishAssessment();
@@ -214,7 +225,7 @@ export const SelfAssessment: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <span className="px-3 py-1 text-xs rounded-full bg-slate-900 text-amber-400 border border-amber-500/30 font-semibold">
-              40 Questions • {activeRole.toUpperCase()}
+              40 Questions Total • {activeRole.toUpperCase()}
             </span>
           </div>
         </div>
@@ -223,28 +234,31 @@ export const SelfAssessment: React.FC = () => {
       {/* 8 Domain Filter Chips */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2">
         <button
-          onClick={() => { setSelectedDomainFilter('all'); restartAssessment(); }}
+          onClick={() => handleDomainFilterChange('all')}
           className={`px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
             selectedDomainFilter === 'all'
               ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
               : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
           }`}
         >
-          All 8 Dimensions ({roleQuestions.length})
+          All 8 Dimensions ({roleQuestions.length} Qs)
         </button>
-        {allDomainsKeys.map(dom => (
-          <button
-            key={dom}
-            onClick={() => { setSelectedDomainFilter(dom); restartAssessment(); }}
-            className={`px-3 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
-              selectedDomainFilter === dom
-                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
-                : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
-            }`}
-          >
-            {DOMAIN_METADATA[dom].name}
-          </button>
-        ))}
+        {allDomainsKeys.map(dom => {
+          const domCount = roleQuestions.filter(q => q.domain === dom).length;
+          return (
+            <button
+              key={dom}
+              onClick={() => handleDomainFilterChange(dom)}
+              className={`px-3 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all ${
+                selectedDomainFilter === dom
+                  ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
+                  : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
+              }`}
+            >
+              {DOMAIN_METADATA[dom].name} ({domCount} Qs)
+            </button>
+          );
+        })}
       </div>
 
       {/* Main Assessment Engine */}
@@ -256,12 +270,14 @@ export const SelfAssessment: React.FC = () => {
               <span className={`font-bold ${DOMAIN_METADATA[currentQ.domain]?.color || 'text-amber-400'}`}>
                 [{DOMAIN_METADATA[currentQ.domain]?.name || currentQ.domain}]
               </span>
-              <span className="text-slate-400">Question {currentQuestionIndex + 1} of {filteredQuestions.length}</span>
+              <span className="text-slate-400">
+                Question {safeIndex + 1} of {filteredQuestions.length}
+              </span>
             </div>
             <div className="w-40 h-2 bg-slate-800 rounded-full overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-amber-500 via-cyan-500 to-purple-500 transition-all duration-300"
-                style={{ width: `${((currentQuestionIndex + 1) / filteredQuestions.length) * 100}%` }}
+                style={{ width: `${((safeIndex + 1) / filteredQuestions.length) * 100}%` }}
               ></div>
             </div>
           </div>
@@ -337,7 +353,7 @@ export const SelfAssessment: React.FC = () => {
                 onClick={handleNextQuestion}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all"
               >
-                <span>{currentQuestionIndex < filteredQuestions.length - 1 ? 'Next Scenario' : 'Reveal My Role Scorecard & Roadmap'}</span>
+                <span>{safeIndex < filteredQuestions.length - 1 ? 'Next Scenario' : 'Reveal My Role Scorecard & Roadmap'}</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
