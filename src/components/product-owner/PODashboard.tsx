@@ -2,14 +2,10 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { KNOWLEDGE_TOPICS } from '../../data/mockData';
 import { ROLE_DEEP_GUIDES } from '../../data/roleGuides';
+import { KNOWLEDGE_HUB_RESOURCES } from '../../data/knowledgeHubData';
 import type { KnowledgeLevel } from '../../types';
 import { 
   ResponsiveContainer, 
-  RadarChart, 
-  PolarGrid, 
-  PolarAngleAxis, 
-  PolarRadiusAxis, 
-  Radar, 
   AreaChart, 
   Area, 
   XAxis, 
@@ -21,7 +17,6 @@ import {
   Compass, 
   Sparkles, 
   TrendingUp, 
-  Sliders, 
   Layers, 
   DollarSign, 
   Target, 
@@ -33,33 +28,23 @@ import {
   Bot,
   Calendar,
   AlertOctagon,
-  CheckCircle2
+  CheckCircle2,
+  ExternalLink,
+  BookMarked,
+  Activity
 } from 'lucide-react';
 import { MOCK_CFD_DATA } from '../../data/mockData';
 
 export const PODashboard: React.FC = () => {
-  const { poCompetency, updateCompetencies, setActiveTab } = useApp();
-  const [showSkillSlider, setShowSkillSlider] = useState(false);
+  const { setActiveTab } = useApp();
   const [selectedLevel, setSelectedLevel] = useState<KnowledgeLevel>('Basics');
   const [expandedTopicId, setExpandedTopicId] = useState<string | null>('po_basics_1');
-  const [activeSectionTab, setActiveSectionTab] = useState<'overview' | 'events' | 'ai-scaled' | 'knowledge'>('overview');
+  const [activeSectionTab, setActiveSectionTab] = useState<'overview' | 'events' | 'ai-scaled' | 'library' | 'knowledge'>('overview');
 
   const guide = ROLE_DEEP_GUIDES['product-owner'];
   const poTopics = KNOWLEDGE_TOPICS.filter(t => t.role === 'product-owner');
   const filteredTopics = poTopics.filter(t => t.level === selectedLevel);
-
-  const radarData = [
-    { subject: 'Backlog Refinement', score: poCompetency.backlogRefinement, fullMark: 100 },
-    { subject: 'Value Optimization', score: poCompetency.valueOptimization, fullMark: 100 },
-    { subject: 'Story Crafting', score: poCompetency.storyCrafting, fullMark: 100 },
-    { subject: 'WSJF / RICE', score: poCompetency.prioritizationWSJF, fullMark: 100 },
-    { subject: 'Roadmap Strategy', score: poCompetency.roadmapStrategy, fullMark: 100 },
-    { subject: 'Stakeholders', score: poCompetency.stakeholderMgmt, fullMark: 100 }
-  ];
-
-  const overallScore = Math.round(
-    Object.values(poCompetency).reduce((a, b) => a + b, 0) / 6
-  );
+  const poResources = KNOWLEDGE_HUB_RESOURCES.filter(r => r.role === 'product-owner' || r.role === 'all');
 
   return (
     <div className="space-y-6">
@@ -85,11 +70,11 @@ export const PODashboard: React.FC = () => {
 
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setShowSkillSlider(!showSkillSlider)}
+              onClick={() => setActiveTab('assessments')}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all"
             >
-              <Sliders className="w-4 h-4 text-purple-400" />
-              <span>Skill Radar</span>
+              <Activity className="w-4 h-4 text-purple-400" />
+              <span>40-Q Assessment</span>
             </button>
             <button
               onClick={() => setActiveTab('ai-studio')}
@@ -112,6 +97,16 @@ export const PODashboard: React.FC = () => {
             }`}
           >
             Role Importance & Overview
+          </button>
+          <button
+            onClick={() => setActiveSectionTab('library')}
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+              activeSectionTab === 'library'
+                ? 'bg-purple-600 text-white font-bold shadow-md'
+                : 'text-slate-400 hover:text-slate-200 bg-slate-900/60 border border-slate-800'
+            }`}
+          >
+            Knowledge Hub & Literature Library
           </button>
           <button
             onClick={() => setActiveSectionTab('events')}
@@ -169,135 +164,132 @@ export const PODashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Competency Radar & Flow Metrics */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Competency Radar */}
-            <div className="lg:col-span-1 glass-card p-5 rounded-2xl border border-slate-800 space-y-4">
+          {/* Performance Stats & CFD */}
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+                <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
+                  <span>Backlog Readiness</span>
+                  <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
+                </div>
+                <div className="text-xl font-bold text-white">94% Ready</div>
+                <div className="text-[10px] text-emerald-400">2 Sprints pre-refined</div>
+              </div>
+
+              <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+                <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
+                  <span>Value Points Delivered</span>
+                  <Target className="w-3.5 h-3.5 text-purple-400" />
+                </div>
+                <div className="text-xl font-bold text-white">240 / 280</div>
+                <div className="text-[10px] text-purple-400">85% target reached</div>
+              </div>
+
+              <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+                <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
+                  <span>Projected Feature ROI</span>
+                  <DollarSign className="w-3.5 h-3.5 text-amber-400" />
+                </div>
+                <div className="text-xl font-bold text-white">$1.4M ARR</div>
+                <div className="text-[10px] text-amber-400">+18% YoY Growth</div>
+              </div>
+
+              <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+                <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
+                  <span>CSAT Score</span>
+                  <TrendingUp className="w-3.5 h-3.5 text-cyan-400" />
+                </div>
+                <div className="text-xl font-bold text-white">4.8 / 5.0</div>
+                <div className="text-[10px] text-cyan-400">User feedback index</div>
+              </div>
+            </div>
+
+            {/* CFD Chart */}
+            <div className="glass-card p-5 rounded-2xl border border-slate-800 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <Compass className="w-4 h-4 text-purple-400" />
-                    Product Owner Mastery Radar
+                    <Layers className="w-4 h-4 text-purple-400" />
+                    Cumulative Flow Diagram (CFD) & Feature Bottlenecks
                   </h3>
-                  <p className="text-[11px] text-slate-400">Competency score: <span className="font-bold text-purple-300">{overallScore}/100</span></p>
+                  <p className="text-[11px] text-slate-400">Track feature flow across To Do, In Progress, In Review, and Done</p>
                 </div>
-                <span className="px-2 py-1 rounded-lg bg-purple-500/10 text-purple-400 text-xs font-bold">
-                  Senior PO
-                </span>
+                <button
+                  onClick={() => setActiveTab('jira')}
+                  className="text-xs text-purple-400 hover:text-purple-300 flex items-center gap-1 font-semibold"
+                >
+                  <span>View Full CFD</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
               </div>
 
-              <div className="h-64 w-full flex items-center justify-center">
+              <div className="h-56 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
-                    <PolarGrid stroke="#334155" />
-                    <PolarAngleAxis dataKey="subject" stroke="#94a3b8" tick={{ fill: '#cbd5e1', fontSize: 10 }} />
-                    <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#475569" />
-                    <Radar name="PO Skills" dataKey="score" stroke="#a855f7" fill="#a855f7" fillOpacity={0.4} />
-                  </RadarChart>
+                  <AreaChart data={MOCK_CFD_DATA}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                    <XAxis dataKey="date" stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                    <YAxis stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                    <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', color: '#fff' }} />
+                    <Area type="monotone" dataKey="done" stackId="1" stroke="#10b981" fill="#10b981" name="Done" />
+                    <Area type="monotone" dataKey="inReview" stackId="1" stroke="#38bdf8" fill="#38bdf8" name="In Review" />
+                    <Area type="monotone" dataKey="inProgress" stackId="1" stroke="#a855f7" fill="#a855f7" name="In Progress" />
+                    <Area type="monotone" dataKey="todo" stackId="1" stroke="#475569" fill="#475569" name="To Do" />
+                  </AreaChart>
                 </ResponsiveContainer>
               </div>
-
-              {showSkillSlider && (
-                <div className="p-4 bg-slate-900/90 rounded-xl border border-purple-500/30 space-y-3 animate-fadeIn">
-                  <h4 className="text-xs font-bold text-purple-400">Adjust Skill Ratings</h4>
-                  {Object.keys(poCompetency).map((key) => {
-                    const k = key as keyof typeof poCompetency;
-                    return (
-                      <div key={k} className="space-y-1">
-                        <div className="flex justify-between text-[11px]">
-                          <span className="text-slate-300 capitalize">{key.replace(/([A-Z])/g, ' $1')}</span>
-                          <span className="text-purple-400 font-bold">{poCompetency[k]}%</span>
-                        </div>
-                        <input
-                          type="range"
-                          min="0"
-                          max="100"
-                          value={poCompetency[k]}
-                          onChange={(e) => updateCompetencies('product-owner', { [k]: parseInt(e.target.value) })}
-                          className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-purple-400"
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
             </div>
+          </div>
+        </div>
+      )}
 
-            {/* Performance Stats & CFD */}
-            <div className="lg:col-span-2 space-y-6">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
-                  <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
-                    <span>Backlog Readiness</span>
-                    <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
+      {/* SECTION: KNOWLEDGE HUB & LITERATURE LIBRARY */}
+      {activeSectionTab === 'library' && (
+        <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-6 animate-fadeIn">
+          <div className="border-b border-slate-800 pb-4">
+            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <BookMarked className="w-5 h-5 text-purple-400" />
+              Product Owner Knowledge Hub & Recommended Literature Library
+            </h3>
+            <p className="text-xs text-slate-400 mt-1">
+              Curated books on User Story Mapping, BDD Gherkin specifications, WSJF SAFe whitepapers, and PO anti-pattern guides.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {poResources.map((res) => (
+              <div key={res.id} className="p-5 bg-slate-900/90 rounded-2xl border border-purple-500/30 space-y-3 flex flex-col justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="px-2.5 py-0.5 text-[10px] rounded font-bold uppercase bg-purple-500/20 text-purple-300">
+                      {res.type.toUpperCase()}
+                    </span>
+                    <span className="text-[11px] text-slate-400">{res.readingTime}</span>
                   </div>
-                  <div className="text-xl font-bold text-white">94% Ready</div>
-                  <div className="text-[10px] text-emerald-400">2 Sprints pre-refined</div>
+
+                  <h4 className="text-sm font-bold text-white leading-snug">{res.title}</h4>
+                  <p className="text-xs font-semibold text-purple-400">By {res.author}</p>
+                  <p className="text-xs text-slate-300 leading-relaxed">{res.summary}</p>
+
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {res.keyTopics.map((topic, idx) => (
+                      <span key={idx} className="px-2 py-0.5 text-[10px] rounded bg-slate-950 text-slate-400 border border-slate-800">
+                        {topic}
+                      </span>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
-                  <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
-                    <span>Value Points Delivered</span>
-                    <Target className="w-3.5 h-3.5 text-purple-400" />
-                  </div>
-                  <div className="text-xl font-bold text-white">240 / 280</div>
-                  <div className="text-[10px] text-purple-400">85% target reached</div>
-                </div>
-
-                <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
-                  <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
-                    <span>Projected Feature ROI</span>
-                    <DollarSign className="w-3.5 h-3.5 text-amber-400" />
-                  </div>
-                  <div className="text-xl font-bold text-white">$1.4M ARR</div>
-                  <div className="text-[10px] text-amber-400">+18% YoY Growth</div>
-                </div>
-
-                <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
-                  <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
-                    <span>CSAT Score</span>
-                    <TrendingUp className="w-3.5 h-3.5 text-cyan-400" />
-                  </div>
-                  <div className="text-xl font-bold text-white">4.8 / 5.0</div>
-                  <div className="text-[10px] text-cyan-400">User feedback index</div>
-                </div>
+                <a
+                  href={res.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full mt-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-300 text-xs font-semibold border border-slate-700 transition-all flex items-center justify-center gap-2"
+                >
+                  <span>Access Original Literature</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
               </div>
-
-              {/* CFD Chart */}
-              <div className="glass-card p-5 rounded-2xl border border-slate-800 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                      <Layers className="w-4 h-4 text-purple-400" />
-                      Cumulative Flow Diagram (CFD) & Feature Bottlenecks
-                    </h3>
-                    <p className="text-[11px] text-slate-400">Track feature flow across To Do, In Progress, In Review, and Done</p>
-                  </div>
-                  <button
-                    onClick={() => setActiveTab('jira')}
-                    className="text-xs text-purple-400 hover:text-purple-300 flex items-center gap-1 font-semibold"
-                  >
-                    <span>View Full CFD</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                <div className="h-52 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={MOCK_CFD_DATA}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                      <XAxis dataKey="date" stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                      <YAxis stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                      <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', color: '#fff' }} />
-                      <Area type="monotone" dataKey="done" stackId="1" stroke="#10b981" fill="#10b981" name="Done" />
-                      <Area type="monotone" dataKey="inReview" stackId="1" stroke="#38bdf8" fill="#38bdf8" name="In Review" />
-                      <Area type="monotone" dataKey="inProgress" stackId="1" stroke="#a855f7" fill="#a855f7" name="In Progress" />
-                      <Area type="monotone" dataKey="todo" stackId="1" stroke="#475569" fill="#475569" name="To Do" />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       )}
@@ -462,7 +454,7 @@ export const PODashboard: React.FC = () => {
                             Key Product Ownership Takeaways:
                           </span>
                           <ul className="space-y-1.5 list-disc list-inside text-slate-300">
-                            {topic.keyTakeaways.map((item, idx) => (
+                            {topic.keyTakeaways.map((item: string, idx: number) => (
                               <li key={idx}>{item}</li>
                             ))}
                           </ul>
@@ -473,7 +465,7 @@ export const PODashboard: React.FC = () => {
                             PO Best Practices:
                           </span>
                           <ul className="space-y-1.5 list-disc list-inside text-slate-300">
-                            {topic.bestPractices.map((item, idx) => (
+                            {topic.bestPractices.map((item: string, idx: number) => (
                               <li key={idx}>{item}</li>
                             ))}
                           </ul>

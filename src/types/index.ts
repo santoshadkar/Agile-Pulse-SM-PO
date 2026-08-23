@@ -1,7 +1,7 @@
 export type UserRole = 'scrum-master' | 'product-owner' | 'product-manager';
 
 export interface SMCompetency {
-  facilitation: number; // 0-100
+  facilitation: number;
   coaching: number;
   impedimentRemoval: number;
   flowMetrics: number;
@@ -10,7 +10,7 @@ export interface SMCompetency {
 }
 
 export interface POCompetency {
-  backlogRefinement: number; // 0-100
+  backlogRefinement: number;
   valueOptimization: number;
   storyCrafting: number;
   prioritizationWSJF: number;
@@ -19,7 +19,7 @@ export interface POCompetency {
 }
 
 export interface PMCompetency {
-  productVision: number; // 0-100
+  productVision: number;
   marketDiscovery: number;
   okrAlignment: number;
   roadmapStrategy: number;
@@ -28,6 +28,18 @@ export interface PMCompetency {
 }
 
 export type KnowledgeLevel = 'Basics' | 'Intermediate' | 'Advanced';
+
+export interface ResourceLink {
+  id: string;
+  role: UserRole | 'all';
+  type: 'book' | 'paper' | 'article' | 'guide';
+  title: string;
+  author: string;
+  url: string;
+  summary: string;
+  readingTime: string;
+  keyTopics: string[];
+}
 
 export interface RoleDeepGuide {
   role: UserRole;
@@ -73,6 +85,12 @@ export interface AssessmentResult {
   overallScore: number;
   passedDomains: string[];
   growthAreas: string[];
+  recommendations: string[];
+  roadmap: {
+    day30: string[];
+    day60: string[];
+    day90: string[];
+  };
 }
 
 export interface ScenarioItem {

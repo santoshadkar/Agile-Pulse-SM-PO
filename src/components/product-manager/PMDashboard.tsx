@@ -2,14 +2,10 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { KNOWLEDGE_TOPICS } from '../../data/mockData';
 import { ROLE_DEEP_GUIDES } from '../../data/roleGuides';
+import { KNOWLEDGE_HUB_RESOURCES } from '../../data/knowledgeHubData';
 import type { KnowledgeLevel } from '../../types';
 import { 
   ResponsiveContainer, 
-  RadarChart, 
-  PolarGrid, 
-  PolarAngleAxis, 
-  PolarRadiusAxis, 
-  Radar, 
   BarChart, 
   Bar, 
   XAxis, 
@@ -21,7 +17,6 @@ import {
   Target, 
   Sparkles, 
   TrendingUp, 
-  Sliders, 
   BookOpen, 
   DollarSign, 
   Users, 
@@ -33,32 +28,22 @@ import {
   Bot,
   Calendar,
   AlertOctagon,
-  CheckCircle2
+  CheckCircle2,
+  ExternalLink,
+  BookMarked,
+  Activity
 } from 'lucide-react';
 
 export const PMDashboard: React.FC = () => {
-  const { pmCompetency, updateCompetencies, setActiveTab } = useApp();
-  const [showSkillSlider, setShowSkillSlider] = useState(false);
+  const { setActiveTab } = useApp();
   const [selectedLevel, setSelectedLevel] = useState<KnowledgeLevel>('Basics');
   const [expandedTopicId, setExpandedTopicId] = useState<string | null>('pm_basics_1');
-  const [activeSectionTab, setActiveSectionTab] = useState<'overview' | 'events' | 'ai-scaled' | 'knowledge'>('overview');
+  const [activeSectionTab, setActiveSectionTab] = useState<'overview' | 'events' | 'ai-scaled' | 'library' | 'knowledge'>('overview');
 
   const guide = ROLE_DEEP_GUIDES['product-manager'];
   const pmTopics = KNOWLEDGE_TOPICS.filter(t => t.role === 'product-manager');
   const filteredTopics = pmTopics.filter(t => t.level === selectedLevel);
-
-  const radarData = [
-    { subject: 'Vision & Strategy', score: pmCompetency.productVision, fullMark: 100 },
-    { subject: 'Market Discovery', score: pmCompetency.marketDiscovery, fullMark: 100 },
-    { subject: 'OKR Alignment', score: pmCompetency.okrAlignment, fullMark: 100 },
-    { subject: 'Roadmapping', score: pmCompetency.roadmapStrategy, fullMark: 100 },
-    { subject: 'Product Analytics', score: pmCompetency.productAnalytics, fullMark: 100 },
-    { subject: 'GTM Execution', score: pmCompetency.gtmExecution, fullMark: 100 }
-  ];
-
-  const overallScore = Math.round(
-    Object.values(pmCompetency).reduce((a, b) => a + b, 0) / 6
-  );
+  const pmResources = KNOWLEDGE_HUB_RESOURCES.filter(r => r.role === 'product-manager' || r.role === 'all');
 
   const okrProgressData = [
     { metric: 'KR1: Retention Rate', target: 85, current: 82 },
@@ -91,11 +76,11 @@ export const PMDashboard: React.FC = () => {
 
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setShowSkillSlider(!showSkillSlider)}
+              onClick={() => setActiveTab('assessments')}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all"
             >
-              <Sliders className="w-4 h-4 text-indigo-400" />
-              <span>Skill Radar</span>
+              <Activity className="w-4 h-4 text-indigo-400" />
+              <span>40-Q Assessment</span>
             </button>
             <button
               onClick={() => setActiveTab('ai-studio')}
@@ -118,6 +103,16 @@ export const PMDashboard: React.FC = () => {
             }`}
           >
             Role Importance & Overview
+          </button>
+          <button
+            onClick={() => setActiveSectionTab('library')}
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+              activeSectionTab === 'library'
+                ? 'bg-indigo-600 text-white font-bold shadow-md'
+                : 'text-slate-400 hover:text-slate-200 bg-slate-900/60 border border-slate-800'
+            }`}
+          >
+            Knowledge Hub & Literature Library
           </button>
           <button
             onClick={() => setActiveSectionTab('events')}
@@ -175,127 +170,124 @@ export const PMDashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Competency Radar & OKR Analytics */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Competency Radar */}
-            <div className="lg:col-span-1 glass-card p-5 rounded-2xl border border-slate-800 space-y-4">
+          {/* Performance Stats & OKR Progress */}
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+                <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
+                  <span>Monthly Recurring Revenue</span>
+                  <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
+                </div>
+                <div className="text-xl font-bold text-white">$420K MRR</div>
+                <div className="text-[10px] text-emerald-400">+22% YoY Growth</div>
+              </div>
+
+              <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+                <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
+                  <span>User Retention Rate</span>
+                  <TrendingUp className="w-3.5 h-3.5 text-indigo-400" />
+                </div>
+                <div className="text-xl font-bold text-white">82% D30</div>
+                <div className="text-[10px] text-indigo-400">Top quartile SaaS</div>
+              </div>
+
+              <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+                <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
+                  <span>LTV / CAC Ratio</span>
+                  <Zap className="w-3.5 h-3.5 text-amber-400" />
+                </div>
+                <div className="text-xl font-bold text-white">4.2 x</div>
+                <div className="text-[10px] text-amber-400">Healthy PLG unit economics</div>
+              </div>
+
+              <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+                <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
+                  <span>Net Promoter Score</span>
+                  <Users className="w-3.5 h-3.5 text-purple-400" />
+                </div>
+                <div className="text-xl font-bold text-white">+64 NPS</div>
+                <div className="text-[10px] text-purple-400">CSAT 4.9/5.0</div>
+              </div>
+            </div>
+
+            {/* OKRs Bar Chart */}
+            <div className="glass-card p-5 rounded-2xl border border-slate-800 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <Target className="w-4 h-4 text-indigo-400" />
-                    Product Leadership Mastery Radar
+                    <BarChart2 className="w-4 h-4 text-indigo-400" />
+                    Quarterly OKR Key Results Progress
                   </h3>
-                  <p className="text-[11px] text-slate-400">Competency score: <span className="font-bold text-indigo-300">{overallScore}/100</span></p>
+                  <p className="text-[11px] text-slate-400">Current actual status vs quarterly target outcomes</p>
                 </div>
-                <span className="px-2 py-1 rounded-lg bg-indigo-500/10 text-indigo-400 text-xs font-bold">
-                  Principal PM
-                </span>
+                <span className="text-xs text-indigo-400 font-bold">Q3 Execution</span>
               </div>
 
-              <div className="h-64 w-full flex items-center justify-center">
+              <div className="h-56 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
-                    <PolarGrid stroke="#334155" />
-                    <PolarAngleAxis dataKey="subject" stroke="#94a3b8" tick={{ fill: '#cbd5e1', fontSize: 10 }} />
-                    <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#475569" />
-                    <Radar name="PM Skills" dataKey="score" stroke="#6366f1" fill="#6366f1" fillOpacity={0.4} />
-                  </RadarChart>
+                  <BarChart data={okrProgressData} layout="vertical">
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                    <XAxis type="number" domain={[0, 100]} stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                    <YAxis type="category" dataKey="metric" stroke="#64748b" tick={{ fill: '#cbd5e1', fontSize: 10 }} width={130} />
+                    <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', color: '#fff' }} />
+                    <Bar dataKey="target" fill="#312e81" radius={[0, 4, 4, 0]} name="Target Key Result" />
+                    <Bar dataKey="current" fill="#6366f1" radius={[0, 4, 4, 0]} name="Current Actual" />
+                  </BarChart>
                 </ResponsiveContainer>
               </div>
-
-              {showSkillSlider && (
-                <div className="p-4 bg-slate-900/90 rounded-xl border border-indigo-500/30 space-y-3 animate-fadeIn">
-                  <h4 className="text-xs font-bold text-indigo-400">Adjust Skill Ratings</h4>
-                  {Object.keys(pmCompetency).map((key) => {
-                    const k = key as keyof typeof pmCompetency;
-                    return (
-                      <div key={k} className="space-y-1">
-                        <div className="flex justify-between text-[11px]">
-                          <span className="text-slate-300 capitalize">{key.replace(/([A-Z])/g, ' $1')}</span>
-                          <span className="text-indigo-400 font-bold">{pmCompetency[k]}%</span>
-                        </div>
-                        <input
-                          type="range"
-                          min="0"
-                          max="100"
-                          value={pmCompetency[k]}
-                          onChange={(e) => updateCompetencies('product-manager', { [k]: parseInt(e.target.value) })}
-                          className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-400"
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
             </div>
+          </div>
+        </div>
+      )}
 
-            {/* Performance Stats & OKR Progress */}
-            <div className="lg:col-span-2 space-y-6">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
-                  <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
-                    <span>Monthly Recurring Revenue</span>
-                    <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
+      {/* SECTION: KNOWLEDGE HUB & LITERATURE LIBRARY */}
+      {activeSectionTab === 'library' && (
+        <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-6 animate-fadeIn">
+          <div className="border-b border-slate-800 pb-4">
+            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <BookMarked className="w-5 h-5 text-indigo-400" />
+              Product Manager Knowledge Hub & Recommended Literature Library
+            </h3>
+            <p className="text-xs text-slate-400 mt-1">
+              Curated books on Product Management (INSPIRED), HBR classics, OKR handbooks, and Product-Led Growth (PLG) guides.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {pmResources.map((res) => (
+              <div key={res.id} className="p-5 bg-slate-900/90 rounded-2xl border border-indigo-500/30 space-y-3 flex flex-col justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="px-2.5 py-0.5 text-[10px] rounded font-bold uppercase bg-indigo-500/20 text-indigo-300">
+                      {res.type.toUpperCase()}
+                    </span>
+                    <span className="text-[11px] text-slate-400">{res.readingTime}</span>
                   </div>
-                  <div className="text-xl font-bold text-white">$420K MRR</div>
-                  <div className="text-[10px] text-emerald-400">+22% YoY Growth</div>
+
+                  <h4 className="text-sm font-bold text-white leading-snug">{res.title}</h4>
+                  <p className="text-xs font-semibold text-indigo-400">By {res.author}</p>
+                  <p className="text-xs text-slate-300 leading-relaxed">{res.summary}</p>
+
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {res.keyTopics.map((topic, idx) => (
+                      <span key={idx} className="px-2 py-0.5 text-[10px] rounded bg-slate-950 text-slate-400 border border-slate-800">
+                        {topic}
+                      </span>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
-                  <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
-                    <span>User Retention Rate</span>
-                    <TrendingUp className="w-3.5 h-3.5 text-indigo-400" />
-                  </div>
-                  <div className="text-xl font-bold text-white">82% D30</div>
-                  <div className="text-[10px] text-indigo-400">Top quartile SaaS</div>
-                </div>
-
-                <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
-                  <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
-                    <span>LTV / CAC Ratio</span>
-                    <Zap className="w-3.5 h-3.5 text-amber-400" />
-                  </div>
-                  <div className="text-xl font-bold text-white">4.2 x</div>
-                  <div className="text-[10px] text-amber-400">Healthy PLG unit economics</div>
-                </div>
-
-                <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
-                  <div className="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
-                    <span>Net Promoter Score</span>
-                    <Users className="w-3.5 h-3.5 text-purple-400" />
-                  </div>
-                  <div className="text-xl font-bold text-white">+64 NPS</div>
-                  <div className="text-[10px] text-purple-400">CSAT 4.9/5.0</div>
-                </div>
+                <a
+                  href={res.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full mt-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-300 text-xs font-semibold border border-slate-700 transition-all flex items-center justify-center gap-2"
+                >
+                  <span>Access Original Literature</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
               </div>
-
-              {/* OKRs Bar Chart */}
-              <div className="glass-card p-5 rounded-2xl border border-slate-800 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                      <BarChart2 className="w-4 h-4 text-indigo-400" />
-                      Quarterly OKR Key Results Progress
-                    </h3>
-                    <p className="text-[11px] text-slate-400">Current actual status vs quarterly target outcomes</p>
-                  </div>
-                  <span className="text-xs text-indigo-400 font-bold">Q3 Execution</span>
-                </div>
-
-                <div className="h-52 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={okrProgressData} layout="vertical">
-                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                      <XAxis type="number" domain={[0, 100]} stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                      <YAxis type="category" dataKey="metric" stroke="#64748b" tick={{ fill: '#cbd5e1', fontSize: 10 }} width={130} />
-                      <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', color: '#fff' }} />
-                      <Bar dataKey="target" fill="#312e81" radius={[0, 4, 4, 0]} name="Target Key Result" />
-                      <Bar dataKey="current" fill="#6366f1" radius={[0, 4, 4, 0]} name="Current Actual" />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       )}
@@ -460,7 +452,7 @@ export const PMDashboard: React.FC = () => {
                             Key Strategic Takeaways:
                           </span>
                           <ul className="space-y-1.5 list-disc list-inside text-slate-300">
-                            {topic.keyTakeaways.map((item, idx) => (
+                            {topic.keyTakeaways.map((item: string, idx: number) => (
                               <li key={idx}>{item}</li>
                             ))}
                           </ul>
@@ -471,7 +463,7 @@ export const PMDashboard: React.FC = () => {
                             PM Best Practices:
                           </span>
                           <ul className="space-y-1.5 list-disc list-inside text-slate-300">
-                            {topic.bestPractices.map((item, idx) => (
+                            {topic.bestPractices.map((item: string, idx: number) => (
                               <li key={idx}>{item}</li>
                             ))}
                           </ul>

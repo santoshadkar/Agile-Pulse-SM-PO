@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import type { FrameworkDomain, AssessmentResult } from '../../types';
 import { FORTY_ASSESSMENT_QUESTIONS, DOMAIN_METADATA } from '../../data/assessmentBank';
+import { KNOWLEDGE_HUB_RESOURCES } from '../../data/knowledgeHubData';
 import confetti from 'canvas-confetti';
 import { 
   Award, 
@@ -10,7 +11,13 @@ import {
   RotateCcw, 
   ChevronRight, 
   BookOpen, 
-  BrainCircuit
+  BrainCircuit,
+  ExternalLink,
+  Target,
+  Rocket,
+  Compass,
+  Zap,
+  TrendingUp
 } from 'lucide-react';
 import { 
   ResponsiveContainer, 
@@ -104,12 +111,55 @@ export const SelfAssessment: React.FC = () => {
       .filter(([_, score]) => score < 75)
       .map(([dom, _]) => dom);
 
+    // Tailored Recommendations
+    const recommendations: string[] = [];
+    if (finalDomainScores['scrum-framework'] < 75) {
+      recommendations.push('Re-visit the official Scrum Guide 2020 to reinforce Definition of Done and Developers\' self-management boundaries.');
+    }
+    if (finalDomainScores['kanban-flow'] < 75) {
+      recommendations.push('Study Daniel Vacanti\'s Actionable Agile Metrics to establish explicit WIP limits and Cycle Time SLA percentiles.');
+    }
+    if (finalDomainScores['product-ownership'] < 75) {
+      recommendations.push('Adopt BDD Gherkin syntax (Given/When/Then) and INVEST criteria during Backlog Refinement sessions.');
+    }
+    if (finalDomainScores['product-strategy'] < 75) {
+      recommendations.push('Shift roadmap focus from output feature dates to outcome-based "Now / Next / Later" horizons tied to business OKRs.');
+    }
+    if (finalDomainScores['ai-augmented-agile'] < 75) {
+      recommendations.push('Practice prompt engineering in the AI Tools Studio to automate Gherkin story generation and retrospective facilitators.');
+    }
+
+    if (recommendations.length === 0) {
+      recommendations.push('Outstanding performance! Focus on mentoring junior practitioners and driving cross-train SAFe PI alignment.');
+    }
+
+    // 30-60-90 Day Personal Learning Roadmap
+    const roadmap = {
+      day30: [
+        'Complete deep-dive reading on foundational Framework Guides in the Knowledge Hub.',
+        'Eliminate anti-patterns during Sprint Planning & Daily Standup by enforcing timeboxes.',
+        'Practice 5 scenario arena exercises on mid-sprint scope changes.'
+      ],
+      day60: [
+        'Establish visual WIP limits and track Cumulative Flow Diagrams (CFD) in Jira Hub.',
+        'Facilitate multi-theme Retrospectives (Sailboat, Starfish, Racecar) with team.',
+        'Implement INVEST quality checks on top 2 sprints of Product Backlog.'
+      ],
+      day90: [
+        'Drive SAFe PI Planning dependency mapping and ROAM risk categorization.',
+        'Integrate AI prompt workflows into weekly refinement and OKR outcome reviews.',
+        'Publish squad flow metric SLAs (85th percentile Cycle Time).'
+      ]
+    };
+
     const result: AssessmentResult = {
       date: new Date().toLocaleDateString(),
       domainScores: finalDomainScores,
       overallScore: overallPct,
       passedDomains,
-      growthAreas
+      growthAreas,
+      recommendations,
+      roadmap
     };
 
     submitAssessmentResult(result);
@@ -156,7 +206,7 @@ export const SelfAssessment: React.FC = () => {
               <Award className="w-7 h-7" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white">40-Question 8-Dimension Self-Assessment Suite</h2>
+              <h2 className="text-xl font-bold text-white">40-Question 8-Dimension Self-Assessment & Scorecard</h2>
               <p className="text-xs text-slate-400 mt-1">
                 Evaluates mastery across Scrum 2020, Agile Principles, Kanban, Scrumban, SAFe Scaling, Product Ownership, Product Strategy & AI-Augmented Agile
               </p>
@@ -288,30 +338,42 @@ export const SelfAssessment: React.FC = () => {
                 onClick={handleNextQuestion}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all"
               >
-                <span>{currentQuestionIndex < filteredQuestions.length - 1 ? 'Next Scenario' : 'View 8-Dimension Scorecard'}</span>
+                <span>{currentQuestionIndex < filteredQuestions.length - 1 ? 'Next Scenario' : 'Reveal My Scorecard & Roadmap'}</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           )}
         </div>
       ) : (
-        /* Completed Scorecard & 8-Dimension Radar View */
-        <div className="glass-card p-6 rounded-2xl border border-amber-500/40 space-y-6 animate-fadeIn">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
-            <div>
-              <span className="text-xs text-amber-400 font-semibold uppercase tracking-wider">8-DIMENSION ASSESSMENT COMPLETED</span>
-              <h3 className="text-2xl font-bold text-white mt-1">Your Agile & Product Mastery Scorecard</h3>
-              <p className="text-xs text-slate-400">Scorecard registered for role: <span className="text-white capitalize font-semibold">{activeRole}</span></p>
+        /* SCORE REVELATION, RECOMMENDATIONS & 30-60-90 DAY ROADMAP */
+        <div className="space-y-6 animate-fadeIn">
+          {/* Main Score Revelation Banner */}
+          <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-amber-500/50 bg-gradient-to-r from-amber-950/50 via-slate-900 to-indigo-950/50 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="space-y-2 text-center md:text-left">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold uppercase">
+                <Award className="w-4 h-4" />
+                ASSESSMENT SCORE REVEALED
+              </div>
+              <h3 className="text-3xl font-extrabold text-white">
+                Practitioner Mastery Score: <span className="text-amber-400">{latestResult?.overallScore}%</span>
+              </h3>
+              <p className="text-xs text-slate-300 max-w-xl leading-relaxed">
+                Role Context: <strong className="text-white capitalize">{activeRole}</strong>. 
+                {latestResult?.overallScore && latestResult.overallScore >= 80
+                  ? ' 🌟 Master Level Practitioner! You demonstrate strong empirical control and strategic product alignment.'
+                  : latestResult?.overallScore && latestResult.overallScore >= 60
+                  ? ' 🚀 Intermediate Level Practitioner. You possess solid foundations with targeted growth opportunities.'
+                  : ' 🌱 Foundational Level. Follow your recommended 30-60-90 day learning roadmap below.'}
+              </p>
             </div>
 
-            <div className="flex items-center gap-4">
-              <div className="text-center p-3 bg-slate-900 rounded-xl border border-slate-800">
-                <span className="text-[10px] text-slate-400 block">Overall Mastery</span>
-                <span className="text-2xl font-bold text-amber-400">{latestResult?.overallScore}%</span>
+            <div className="flex flex-col items-center gap-3 shrink-0">
+              <div className="w-24 h-24 rounded-2xl bg-gradient-to-tr from-amber-500 via-orange-500 to-purple-600 flex items-center justify-center text-white text-3xl font-black shadow-xl shadow-amber-500/20 ring-4 ring-amber-500/40">
+                {latestResult?.overallScore}%
               </div>
               <button
                 onClick={restartAssessment}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all"
               >
                 <RotateCcw className="w-4 h-4 text-amber-400" />
                 <span>Retake Assessment</span>
@@ -319,10 +381,14 @@ export const SelfAssessment: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* 8-Dimension Radar Chart */}
-            <div className="p-4 bg-slate-900/60 rounded-xl border border-slate-800 space-y-2">
-              <h4 className="text-xs font-bold text-white text-center">8-Dimension Knowledge Distribution</h4>
+          {/* 8-Dimension Breakdown Grid & Radar */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Radar Chart */}
+            <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-4">
+              <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                <Target className="w-4 h-4 text-amber-400" />
+                8-Dimension Competency Spider Profile
+              </h4>
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <RadarChart cx="50%" cy="50%" outerRadius="75%" data={
@@ -341,30 +407,140 @@ export const SelfAssessment: React.FC = () => {
               </div>
             </div>
 
-            {/* Scorecard Table & Recommendations */}
-            <div className="space-y-3">
-              <h4 className="text-xs font-bold text-white">8-Dimension Breakdown</h4>
-              <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+            {/* Score List with Recommended Literature Links */}
+            <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-4">
+              <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-cyan-400" />
+                8-Dimension Score breakdown & Recommended Literature
+              </h4>
+
+              <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
                 {Object.entries(latestResult?.domainScores || {}).map(([key, score]) => {
                   const domKey = key as FrameworkDomain;
                   const label = DOMAIN_METADATA[domKey];
+                  const matchedResource = KNOWLEDGE_HUB_RESOURCES.find(r => 
+                    r.keyTopics.some(t => t.toLowerCase().includes(domKey.split('-')[0]))
+                  ) || KNOWLEDGE_HUB_RESOURCES[0];
+
                   return (
-                    <div key={key} className="p-3 bg-slate-900/80 rounded-xl border border-slate-800 flex items-center justify-between text-xs">
-                      <div>
-                        <span className="font-semibold text-white block">{label?.name || key}</span>
-                        <span className="text-[10px] text-slate-400 line-clamp-1">{label?.desc || ''}</span>
+                    <div key={key} className="p-3 bg-slate-900/80 rounded-xl border border-slate-800 space-y-2 text-xs">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <span className="font-bold text-white">{label?.name || key}</span>
+                          <span className="text-[10px] text-slate-400 block">{label?.desc}</span>
+                        </div>
+                        <div className="text-right">
+                          <span className={`font-bold text-sm ${score >= 75 ? 'text-emerald-400' : 'text-amber-400'}`}>
+                            {score}%
+                          </span>
+                          <span className="text-[10px] text-slate-500 block">
+                            {score >= 75 ? 'Passed' : 'Needs Growth'}
+                          </span>
+                        </div>
                       </div>
-                      <div className="text-right shrink-0 ml-2">
-                        <span className={`font-bold ${score >= 75 ? 'text-emerald-400' : 'text-amber-400'}`}>
-                          {score}%
-                        </span>
-                        <span className="text-[10px] text-slate-500 block">
-                          {score >= 75 ? 'Passed' : 'Needs Review'}
-                        </span>
-                      </div>
+
+                      {score < 75 && (
+                        <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-cyan-300">
+                          <span className="truncate">Recommended Read: <strong>{matchedResource.title}</strong></span>
+                          <a
+                            href={matchedResource.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1 text-cyan-400 hover:text-cyan-300 font-semibold shrink-0 ml-2"
+                          >
+                            <span>Read</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
+              </div>
+            </div>
+          </div>
+
+          {/* TAILORED RECOMMENDATIONS & 30-60-90 DAY LEARNING ROADMAP */}
+          <div className="glass-card p-6 sm:p-8 rounded-3xl border border-indigo-500/40 space-y-6">
+            <div className="border-b border-slate-800 pb-4">
+              <h4 className="text-lg font-bold text-white flex items-center gap-2">
+                <Rocket className="w-5 h-5 text-indigo-400" />
+                Personalized 30-60-90 Day Professional Skill Roadmap ({activeRole.toUpperCase().replace('-', ' ')})
+              </h4>
+              <p className="text-xs text-slate-400 mt-1">
+                Custom action items, literature reading assignments, and scenario exercises mapped to your score results.
+              </p>
+            </div>
+
+            {/* Recommendations */}
+            <div className="p-4 bg-indigo-950/20 rounded-2xl border border-indigo-500/30 space-y-2">
+              <span className="text-xs font-bold text-amber-400 uppercase tracking-wider block">
+                Expert Practitioner Recommendations:
+              </span>
+              <ul className="space-y-1.5 text-xs text-slate-300 list-disc list-inside">
+                {latestResult?.recommendations.map((rec, idx) => (
+                  <li key={idx}>{rec}</li>
+                ))}
+              </ul>
+            </div>
+
+            {/* 30 - 60 - 90 Day Roadmap Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Day 30 */}
+              <div className="p-5 bg-slate-900/90 rounded-2xl border border-cyan-500/30 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                    DAY 1 - 30
+                  </span>
+                  <Zap className="w-4 h-4 text-cyan-400" />
+                </div>
+                <h5 className="text-sm font-bold text-white">Foundation & Event Hygiene</h5>
+                <ul className="space-y-2 text-xs text-slate-300">
+                  {latestResult?.roadmap.day30.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="text-cyan-400 font-bold">•</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Day 60 */}
+              <div className="p-5 bg-slate-900/90 rounded-2xl border border-purple-500/30 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                    DAY 31 - 60
+                  </span>
+                  <TrendingUp className="w-4 h-4 text-purple-400" />
+                </div>
+                <h5 className="text-sm font-bold text-white">Flow Metrics & Refinement</h5>
+                <ul className="space-y-2 text-xs text-slate-300">
+                  {latestResult?.roadmap.day60.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="text-purple-400 font-bold">•</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Day 90 */}
+              <div className="p-5 bg-slate-900/90 rounded-2xl border border-indigo-500/30 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                    DAY 61 - 90
+                  </span>
+                  <Compass className="w-4 h-4 text-indigo-400" />
+                </div>
+                <h5 className="text-sm font-bold text-white">Scaling & AI Integration</h5>
+                <ul className="space-y-2 text-xs text-slate-300">
+                  {latestResult?.roadmap.day90.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="text-indigo-400 font-bold">•</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
