@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { KNOWLEDGE_TOPICS } from '../../data/mockData';
+import type { KnowledgeLevel } from '../../types';
 import { 
   ResponsiveContainer, 
   RadarChart, 
@@ -24,13 +26,19 @@ import {
   Target, 
   CheckCircle, 
   ArrowUpRight,
-  PieChart
+  BookOpen,
+  ChevronDown
 } from 'lucide-react';
 import { MOCK_CFD_DATA } from '../../data/mockData';
 
 export const PODashboard: React.FC = () => {
-  const { poCompetency, updateCompetencies, setActiveTab, session } = useApp();
+  const { poCompetency, updateCompetencies, setActiveTab } = useApp();
   const [showSkillSlider, setShowSkillSlider] = useState(false);
+  const [selectedLevel, setSelectedLevel] = useState<KnowledgeLevel>('Basics');
+  const [expandedTopicId, setExpandedTopicId] = useState<string | null>('po_basics_1');
+
+  const poTopics = KNOWLEDGE_TOPICS.filter(t => t.role === 'product-owner');
+  const filteredTopics = poTopics.filter(t => t.level === selectedLevel);
 
   const radarData = [
     { subject: 'Backlog Refinement', score: poCompetency.backlogRefinement, fullMark: 100 },
@@ -45,33 +53,24 @@ export const PODashboard: React.FC = () => {
     Object.values(poCompetency).reduce((a, b) => a + b, 0) / 6
   );
 
-  const priorityBacklogItems = [
-    { id: '1', title: 'Stripe 3D-Secure 2.0 Integration', wsjf: 24.5, value: 'High', status: 'In Sprint', epic: 'Payment Upgrade' },
-    { id: '2', title: 'Apple Pay & Google Pay One-Tap', wsjf: 19.8, value: 'Very High', status: 'Ready', epic: 'Checkout UX' },
-    { id: '3', title: 'Automated Invoice Generation API', wsjf: 15.2, value: 'Medium', status: 'Refining', epic: 'B2B Billing' },
-    { id: '4', title: 'Multi-Currency Settlement (EUR/GBP)', wsjf: 12.0, value: 'High', status: 'Backlog', epic: 'Global Expansion' }
-  ];
-
   return (
     <div className="space-y-6">
       {/* Top Banner */}
       <div className="glass-panel p-6 rounded-2xl border border-purple-500/30 bg-gradient-to-r from-purple-950/40 via-slate-900 to-pink-950/40">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <img
-              src={session.user.avatar}
-              alt={session.user.name}
-              className="w-14 h-14 rounded-2xl ring-2 ring-purple-400 object-cover shadow-lg shadow-purple-500/20"
-            />
+            <div className="p-3.5 rounded-2xl bg-purple-500/20 text-purple-400 border border-purple-500/40 shadow-lg shadow-purple-500/20">
+              <Compass className="w-8 h-8" />
+            </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-2xl font-bold text-white">Product Owner HQ Workstation</h2>
+                <h2 className="text-2xl font-bold text-white">Product Owner (PO) Workstation</h2>
                 <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40">
-                  Value Delivery Hub
+                  Single Source of Truth
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-1">
-                Backlog Management, WSJF Prioritization Matrix, Gherkin Story Studio & Product Analytics
+                Product Backlog Refinement, INVEST Stories, BDD Gherkin & WSJF Prioritization Matrix
               </p>
             </div>
           </div>
@@ -82,14 +81,14 @@ export const PODashboard: React.FC = () => {
               className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all"
             >
               <Sliders className="w-4 h-4 text-purple-400" />
-              <span>Self-Eval Radar</span>
+              <span>Skill Radar</span>
             </button>
             <button
               onClick={() => setActiveTab('ai-studio')}
               className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-400 hover:to-pink-500 text-white text-xs font-bold shadow-lg shadow-purple-500/25 transition-all"
             >
               <Sparkles className="w-4 h-4 text-amber-300" />
-              <span>AI PO Workbench</span>
+              <span>AI PO Studio</span>
             </button>
           </div>
         </div>
@@ -105,7 +104,7 @@ export const PODashboard: React.FC = () => {
                 <Compass className="w-4 h-4 text-purple-400" />
                 Product Owner Mastery Radar
               </h3>
-              <p className="text-[11px] text-slate-400">Personal competency score: <span className="font-bold text-purple-300">{overallScore}/100</span></p>
+              <p className="text-[11px] text-slate-400">Competency score: <span className="font-bold text-purple-300">{overallScore}/100</span></p>
             </div>
             <span className="px-2 py-1 rounded-lg bg-purple-500/10 text-purple-400 text-xs font-bold">
               Senior PO
@@ -231,81 +230,109 @@ export const PODashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Bottom Section: Priority Backlog Workspace & PO AI Tools */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Priority Backlog Workspace */}
-        <div className="lg:col-span-1 glass-card p-5 rounded-2xl border border-slate-800 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <PieChart className="w-4 h-4 text-purple-400" />
-              WSJF Priority Matrix Backlog
-            </h3>
-            <span className="text-[10px] text-slate-400">Top 4 Features</span>
+      {/* KNOWLEDGE BASE: BASICS TO ADVANCED PRODUCT OWNER TOPICS */}
+      <div className="glass-card p-6 rounded-2xl border border-slate-800 space-y-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-purple-400" />
+              <h3 className="text-lg font-bold text-white">Product Owner Single Source of Truth</h3>
+            </div>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Comprehensive guide covering Basics, Intermediate, and Advanced Backlog & Product Ownership
+            </p>
           </div>
 
-          <div className="space-y-2.5">
-            {priorityBacklogItems.map((item) => (
-              <div key={item.id} className="p-3 bg-slate-900/80 rounded-xl border border-slate-800 space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-white truncate max-w-[160px]">{item.title}</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300">
-                    WSJF {item.wsjf}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-[10px] text-slate-400">
-                  <span>Epic: {item.epic}</span>
-                  <span className="text-slate-300">{item.status}</span>
-                </div>
-              </div>
+          {/* Knowledge Level Selector Tabs */}
+          <div className="flex gap-2 p-1 bg-slate-900 rounded-xl border border-slate-800">
+            {(['Basics', 'Intermediate', 'Advanced'] as KnowledgeLevel[]).map((level) => (
+              <button
+                key={level}
+                onClick={() => setSelectedLevel(level)}
+                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  selectedLevel === level
+                    ? 'bg-purple-600 text-white font-bold shadow-md shadow-purple-500/20'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {level}
+              </button>
             ))}
           </div>
         </div>
 
-        {/* PO AI Tools */}
-        <div className="lg:col-span-2 glass-card p-5 rounded-2xl border border-slate-800 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-purple-400 animate-pulse" />
-                AI Powered Product Management Suite
-              </h3>
-              <p className="text-[11px] text-slate-400">One-click AI tools designed specifically for Product Owners</p>
-            </div>
-            <button
-              onClick={() => setActiveTab('ai-studio')}
-              className="text-xs text-purple-400 hover:text-purple-300 font-semibold"
-            >
-              Open Full AI Studio →
-            </button>
-          </div>
+        {/* Topics Accordion List */}
+        <div className="space-y-4">
+          {filteredTopics.map((topic) => {
+            const isExpanded = expandedTopicId === topic.id;
+            return (
+              <div
+                key={topic.id}
+                className={`rounded-2xl border transition-all ${
+                  isExpanded
+                    ? 'bg-slate-900/90 border-purple-500/50 shadow-xl shadow-purple-500/10'
+                    : 'bg-slate-900/40 border-slate-800 hover:border-slate-700'
+                }`}
+              >
+                {/* Topic Header Bar */}
+                <button
+                  onClick={() => setExpandedTopicId(isExpanded ? null : topic.id)}
+                  className="w-full text-left p-5 flex items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 shrink-0">
+                      <Compass className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 text-[10px] rounded font-bold uppercase bg-purple-500/20 text-purple-300">
+                          {topic.level}
+                        </span>
+                        <h4 className="text-sm font-bold text-white">{topic.title}</h4>
+                      </div>
+                      <p className="text-xs text-slate-400 mt-0.5">{topic.subtitle}</p>
+                    </div>
+                  </div>
+                  <ChevronDown className={`w-5 h-5 text-slate-400 transition-transform ${isExpanded ? 'rotate-180 text-purple-400' : ''}`} />
+                </button>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div
-              onClick={() => setActiveTab('ai-studio')}
-              className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-purple-500/50 cursor-pointer transition-all group"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white group-hover:text-purple-300">AI User Story & Gherkin Generator</span>
-                <span className="px-2 py-0.5 text-[10px] rounded bg-purple-500/10 text-purple-400 font-semibold">BDD / INVEST</span>
-              </div>
-              <p className="mt-2 text-[11px] text-slate-400">
-                Converts feature specs into INVEST-compliant stories with Gherkin acceptance criteria (Given/When/Then).
-              </p>
-            </div>
+                {/* Expanded Content Body */}
+                {isExpanded && (
+                  <div className="px-5 pb-5 space-y-4 border-t border-slate-800/80 pt-4 text-xs text-slate-300 animate-fadeIn">
+                    <p className="leading-relaxed bg-slate-950/60 p-4 rounded-xl border border-slate-800 text-slate-200">
+                      {topic.summary}
+                    </p>
 
-            <div
-              onClick={() => setActiveTab('ai-studio')}
-              className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-purple-500/50 cursor-pointer transition-all group"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white group-hover:text-purple-300">AI WSJF & RICE Prioritizer</span>
-                <span className="px-2 py-0.5 text-[10px] rounded bg-purple-500/10 text-purple-400 font-semibold">SAFe 6.0</span>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {/* Key Takeaways */}
+                      <div className="p-4 bg-slate-950/80 rounded-xl border border-slate-800 space-y-2">
+                        <span className="font-bold text-purple-400 uppercase tracking-wider text-[11px] block">
+                          Key Product Ownership Takeaways:
+                        </span>
+                        <ul className="space-y-1.5 list-disc list-inside text-slate-300">
+                          {topic.keyTakeaways.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {/* Best Practices */}
+                      <div className="p-4 bg-purple-950/20 rounded-xl border border-purple-500/30 space-y-2">
+                        <span className="font-bold text-amber-400 uppercase tracking-wider text-[11px] block">
+                          PO Best Practices:
+                        </span>
+                        <ul className="space-y-1.5 list-disc list-inside text-slate-300">
+                          {topic.bestPractices.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
-              <p className="mt-2 text-[11px] text-slate-400">
-                Calculates WSJF & RICE score matrix considering Business Value, Time Criticality & Job Size.
-              </p>
-            </div>
-          </div>
+            );
+          })}
         </div>
       </div>
     </div>

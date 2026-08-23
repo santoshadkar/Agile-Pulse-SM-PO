@@ -1,8 +1,8 @@
 import type { 
-  RegisteredUser,
-  SSOSession, 
   SMCompetency, 
   POCompetency, 
+  PMCompetency,
+  KnowledgeTopic,
   AssessmentQuestion, 
   ScenarioItem, 
   JiraConfig, 
@@ -11,81 +11,6 @@ import type {
   CFDDataPoint,
   AIToolPrompt
 } from '../types';
-
-export const INITIAL_REGISTERED_USERS: RegisteredUser[] = [
-  {
-    id: 'usr_sm_1',
-    name: 'Sarah Jenkins',
-    email: 'sarah.jenkins@enterprise-agile.io',
-    role: 'scrum-master',
-    title: 'Senior Agile Coach & Lead Scrum Master',
-    organization: 'FinTech Digital Transformation Stream',
-    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
-    defaultProvider: 'okta',
-    mfaCode: '123456',
-    mfaMethod: 'totp'
-  },
-  {
-    id: 'usr_po_1',
-    name: 'Marcus Vance',
-    email: 'marcus.vance@enterprise-agile.io',
-    role: 'product-owner',
-    title: 'Principal Product Owner - Checkout & Payments',
-    organization: 'FinTech Digital Transformation Stream',
-    avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80',
-    defaultProvider: 'atlassian',
-    mfaCode: '654321',
-    mfaMethod: 'totp'
-  },
-  {
-    id: 'usr_sm_2',
-    name: 'Elena Rostova',
-    email: 'elena.rostova@enterprise-agile.io',
-    role: 'scrum-master',
-    title: 'Enterprise Kanban & Scrumban Facilitator',
-    organization: 'Mobile Banking Core Infrastructure',
-    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
-    defaultProvider: 'azure',
-    mfaCode: '888999',
-    mfaMethod: 'sms'
-  },
-  {
-    id: 'usr_po_2',
-    name: 'David Chen',
-    email: 'david.chen@enterprise-agile.io',
-    role: 'product-owner',
-    title: 'Senior Product Manager - Platform Services',
-    organization: 'Cloud Architecture & Open API Stream',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-    defaultProvider: 'google',
-    mfaCode: '777111',
-    mfaMethod: 'authenticator-push'
-  }
-];
-
-export const UNAUTHENTICATED_SESSION: SSOSession = {
-  isAuthenticated: false,
-  mfaVerified: false,
-  user: {
-    id: '',
-    name: '',
-    email: '',
-    role: 'scrum-master',
-    avatar: '',
-    organization: '',
-    title: ''
-  },
-  provider: 'okta',
-  token: '',
-  expiresAt: '',
-  samlAssertion: {
-    issuer: '',
-    nameID: '',
-    sessionIndex: '',
-    authnInstant: '',
-    attributes: {}
-  }
-};
 
 export const INITIAL_SM_COMPETENCY: SMCompetency = {
   facilitation: 88,
@@ -105,6 +30,185 @@ export const INITIAL_PO_COMPETENCY: POCompetency = {
   stakeholderMgmt: 78
 };
 
+export const INITIAL_PM_COMPETENCY: PMCompetency = {
+  productVision: 90,
+  marketDiscovery: 84,
+  okrAlignment: 88,
+  roadmapStrategy: 92,
+  productAnalytics: 86,
+  gtmExecution: 82
+};
+
+export const KNOWLEDGE_TOPICS: KnowledgeTopic[] = [
+  // --- SCRUM MASTER (SM) TOPICS ---
+  {
+    id: 'sm_basics_1',
+    role: 'scrum-master',
+    level: 'Basics',
+    title: 'Scrum 2020 Framework Core Fundamentals',
+    subtitle: '3 Roles, 5 Events, 3 Artifacts & Empiricism',
+    summary: 'Scrum is a lightweight framework that helps people, teams and organizations generate value through adaptive solutions for complex problems.',
+    keyTakeaways: [
+      'Empirical Process Control relies on 3 Pillars: Transparency, Inspection, and Adaptation.',
+      'Scrum Accountabilities: 1 Product Owner, Developers, and 1 Scrum Master (No Project Manager role!).',
+      'The 5 Mandatory Scrum Events: Sprint, Sprint Planning, Daily Scrum, Sprint Review, and Sprint Retrospective.'
+    ],
+    bestPractices: [
+      'Protect event timeboxes: Daily Scrum max 15 mins, Sprint Planning max 8 hrs for a 1-month sprint.',
+      'Ensure the Definition of Done (DoD) is shared and adhered to across all increments.'
+    ],
+    frameworkRef: 'Scrum Guide 2020'
+  },
+  {
+    id: 'sm_inter_1',
+    role: 'scrum-master',
+    level: 'Intermediate',
+    title: 'Facilitation & Continuous Team Health',
+    subtitle: 'Sailboat Retros, 5 Whys & Spotify Safety Index',
+    summary: 'High-performing Scrum Teams require psychological safety and engaging facilitation techniques to turn retrospective feedback into actionable continuous improvements.',
+    keyTakeaways: [
+      'Use creative retro formats (Sailboat, Starfish, 4Ls, Timeline) to avoid team retro fatigue.',
+      'Apply 5 Whys Root Cause Analysis when recurring technical or organizational bottlenecks emerge.',
+      'Measure squad health using the Spotify Squad Health Model across 10 dimensions.'
+    ],
+    bestPractices: [
+      'Limit retrospective action items to top 1-2 high-impact experiments per sprint.',
+      'Shift Daily Scrum focus from "status updates to SM" to "walking the board right-to-left".'
+    ],
+    frameworkRef: 'Agile Coaching Institute & Spotify Model'
+  },
+  {
+    id: 'sm_adv_1',
+    role: 'scrum-master',
+    level: 'Advanced',
+    title: 'Kanban Flow Metrics & Scaled Agile (SAFe/LeSS)',
+    subtitle: 'WIP Limits, Lead/Cycle Time, CFD & PI Planning',
+    summary: 'Advanced Scrum Masters master flow optimization via Kanban metrics and coordinate cross-team dependencies across Scaled Agile Release Trains (ARTs).',
+    keyTakeaways: [
+      'Enforce Work-In-Progress (WIP) limits to minimize multitasking and shorten Lead/Cycle Time.',
+      'Analyze Cumulative Flow Diagrams (CFD) to spot widening inventory bands indicating bottlenecks.',
+      'Facilitate SAFe Program Increment (PI) Planning breakout sessions and map cross-team dependencies.'
+    ],
+    bestPractices: [
+      'Monitor Cycle Time scatterplots to establish reliable SLA percentiles (e.g. 85th percentile = 4 days).',
+      'In LeSS/Nexus, align single Product Backlog pull systems with cross-team refinement syncs.'
+    ],
+    frameworkRef: 'Kanban Guide & SAFe 6.0'
+  },
+
+  // --- PRODUCT OWNER (PO) TOPICS ---
+  {
+    id: 'po_basics_1',
+    role: 'product-owner',
+    level: 'Basics',
+    title: 'Product Backlog Management & Value Maximization',
+    subtitle: 'Product Goals, Refinement & INVEST Criteria',
+    summary: 'The Product Owner is accountable for maximizing the value of the product resulting from the work of the Scrum Team.',
+    keyTakeaways: [
+      'The Product Backlog is an ordered list of everything that is known to be needed in the product.',
+      'User stories must meet INVEST criteria: Independent, Negotiable, Valuable, Estimable, Small, Testable.',
+      'Every Sprint Backlog item must link directly to the overarching Sprint Goal and Product Goal.'
+    ],
+    bestPractices: [
+      'Keep the top of the Product Backlog granular and detailed, while items lower down remain high-level epics.',
+      'Maintain 2 sprints worth of "Ready" stories ahead of Sprint Planning.'
+    ],
+    frameworkRef: 'Scrum Guide 2020 & Agile Alliance'
+  },
+  {
+    id: 'po_inter_1',
+    role: 'product-owner',
+    level: 'Intermediate',
+    title: 'BDD Gherkin Acceptance Criteria & Story Mapping',
+    subtitle: 'Given/When/Then BDD Syntax & User Journey Mapping',
+    summary: 'Bridge the gap between customer expectations and engineering implementation by crafting precise Behavior-Driven Development (BDD) acceptance criteria.',
+    keyTakeaways: [
+      'Write acceptance criteria using Gherkin syntax: Given (Context), When (Action), Then (Outcome).',
+      'Use Story Mapping to visualize the user journey horizontally and slice MVP releases vertically.',
+      'Collaborate with Developers during backlog refinement to clarify edge cases early.'
+    ],
+    bestPractices: [
+      'Include non-functional requirements (security, latency, scalability) in acceptance criteria.',
+      'Validate feature slice boundaries with real user analytics before committing full engineering effort.'
+    ],
+    frameworkRef: 'BDD Guide & User Story Mapping'
+  },
+  {
+    id: 'po_adv_1',
+    role: 'product-owner',
+    level: 'Advanced',
+    title: 'Prioritization Matrices (WSJF / RICE / Kano)',
+    subtitle: 'Weighted Shortest Job First, Cost of Delay & Feature ROI',
+    summary: 'Master quantitative backlog prioritization frameworks to evaluate business value, time criticality, and risk reduction against engineering effort.',
+    keyTakeaways: [
+      'Calculate WSJF (SAFe): Cost of Delay (Business Value + Time Criticality + Risk Reduction) divided by Job Size.',
+      'Use RICE Scoring: (Reach × Impact × Confidence) ÷ Effort for consumer feature backlogs.',
+      'Balance technical debt refactoring with new revenue features via capacity allocation.'
+    ],
+    bestPractices: [
+      'Re-evaluate WSJF scores before every PI Planning or major release boundary.',
+      'Forecast value points delivered vs target ROI per release cycle.'
+    ],
+    frameworkRef: 'SAFe 6.0 WSJF & Product Management Handbook'
+  },
+
+  // --- PRODUCT MANAGER (PM) TOPICS ---
+  {
+    id: 'pm_basics_1',
+    role: 'product-manager',
+    level: 'Basics',
+    title: 'Product Vision, Strategy & Customer Discovery',
+    subtitle: 'Product Discovery, Value Proposition & Market Fits',
+    summary: 'The Product Manager defines product vision, market strategy, customer positioning, and aligns long-term business goals with product capabilities.',
+    keyTakeaways: [
+      'Product Vision articulates the long-term aspirational future of the product (Why it exists).',
+      'Product Strategy bridges vision to execution: Target Customer, Core Problem, Unique Value Proposition.',
+      'Continuous Customer Discovery: Validate problem-solution fit before writing software code.'
+    ],
+    bestPractices: [
+      'Conduct weekly customer interview loops to gather qualitative user insights.',
+      'Define clear North Star Metrics to align cross-functional product teams.'
+    ],
+    frameworkRef: 'Inspired (Marty Cagan) & Strategyzer'
+  },
+  {
+    id: 'pm_inter_1',
+    role: 'product-manager',
+    level: 'Intermediate',
+    title: 'OKR Alignment & Outcome-Based Roadmapping',
+    subtitle: 'Objectives & Key Results, Now/Next/Later Roadmaps',
+    summary: 'Shift from output-based roadmaps (feature delivery dates) to outcome-based roadmaps tied to strategic company OKRs.',
+    keyTakeaways: [
+      'Objectives define qualitative intent; Key Results quantify measurable business outcomes.',
+      'Structure roadmaps into Now (High Certainty), Next (In Discovery), Later (Strategic Horizon).',
+      'Use Opportunity Solution Trees (Teresa Torres) to map business outcomes to customer opportunities.'
+    ],
+    bestPractices: [
+      'Review quarterly OKRs every 4 weeks to adjust strategy based on market shifts.',
+      'Avoid hard date commitments on items in the "Later" roadmap horizon.'
+    ],
+    frameworkRef: 'Measure What Matters (John Doerr) & Continuous Discovery Habits'
+  },
+  {
+    id: 'pm_adv_1',
+    role: 'product-manager',
+    level: 'Advanced',
+    title: 'Product-Led Growth (PLG) & Product Analytics',
+    subtitle: 'Retention Funnels, CAC/LTV, CSAT/NPS & GTM Execution',
+    summary: 'Scale product adoption using product-driven acquisition, activation, retention, revenue, and referral (AARRR Pirate Metrics).',
+    keyTakeaways: [
+      'PLG leverages the product itself as the primary driver of customer acquisition & retention.',
+      'Track SaaS Metrics: Customer Acquisition Cost (CAC), Lifetime Value (LTV), Monthly Recurring Revenue (MRR), Churn Rate.',
+      'Execute Go-To-Market (GTM) strategies coordinating product, marketing, sales, and customer success.'
+    ],
+    bestPractices: [
+      'Maintain an LTV to CAC ratio greater than 3:1 for sustainable product growth.',
+      'Optimize the Time-to-Value (TTV) onboarding funnel to maximize user activation.'
+    ],
+    frameworkRef: 'Product-Led Growth (OpenView) & Reforge Product Strategy'
+  }
+];
+
 export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
   // Scrum Framework
   {
@@ -122,23 +226,8 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
     correctIndex: 1,
     explanation: 'The Scrum Guide 2020 states that Developers select items for the Sprint Backlog. Through discussion with the Product Owner, the Developers select items from the Product Backlog to include in the Sprint.'
   },
-  {
-    id: 'q_scrum_2',
-    domain: 'scrum',
-    domainName: 'Scrum Framework',
-    scenario: 'A Scrum Team member suggests skipping the Sprint Retrospective because "everything went smoothly this sprint and we don\'t have time to waste."',
-    question: 'What is the most appropriate action for the Scrum Master to take?',
-    options: [
-      'Cancel the Retrospective for this sprint to save time for development.',
-      'Hold the Retrospective, reinforcing that continuous improvement is an essential Scrum event for empirical process control.',
-      'Replace the Retrospective with an informal Slack message thread.',
-      'Escalate to the Engineering VP to mandate attendance.'
-    ],
-    correctIndex: 1,
-    explanation: 'The Retrospective is a mandatory Scrum event where the team inspects itself and creates a plan for improvements to be enacted during the next Sprint. Even high-performing teams inspect & adapt.'
-  },
 
-  // Agile Mindset & Principles
+  // Agile Principles
   {
     id: 'q_agile_1',
     domain: 'agile',
@@ -171,69 +260,22 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
     correctIndex: 1,
     explanation: 'Limiting Work In Progress (WIP) is a core Kanban practice. It prevents multitasking, reduces lead time, highlights bottlenecks, and encourages team members to collaborate on completing existing items before starting new ones.'
   },
-  {
-    id: 'q_kanban_2',
-    domain: 'kanban',
-    domainName: 'Kanban & Flow',
-    scenario: 'You are inspecting a Cumulative Flow Diagram (CFD). The band representing "In QA Testing" is widening rapidly over the past 3 weeks.',
-    question: 'What does a widening band on a CFD indicate?',
-    options: [
-      'The process step is operating at peak efficiency.',
-      'Work is accumulating in QA faster than it is being completed, signaling a bottleneck.',
-      'Cycle time is decreasing across the board.',
-      'The team has completed all stories ahead of schedule.'
-    ],
-    correctIndex: 1,
-    explanation: 'On a Cumulative Flow Diagram, an expanding horizontal/vertical distance between state lines indicates growing WIP and accumulation of work in that state, pointing directly to a workflow bottleneck.'
-  },
 
-  // Scrumban Hybrid
+  // Product Strategy
   {
-    id: 'q_scrumban_1',
-    domain: 'scrumban',
-    domainName: 'Scrumban Hybrid',
-    scenario: 'A support-heavy product development team is struggling with fixed 2-week Sprint scope commitments due to continuous urgent incoming production bug fixes.',
-    question: 'How does Scrumban optimize this environment compared to traditional Scrum?',
+    id: 'q_prod_strat_1',
+    domain: 'product-strategy',
+    domainName: 'Product Strategy & PM',
+    scenario: 'A Product Manager is designing a quarterly roadmap. Business executives demand specific delivery calendar dates for 20 new features over the next 12 months.',
+    question: 'How should an outcome-driven Product Manager structure the roadmap to balance executive alignment with agile agility?',
     options: [
-      'Scrumban abolishes all team meetings and relies solely on email.',
-      'Scrumban combines Scrum events (Retros, Dailies) with Kanban pull-based execution, WIP limits, and trigger-based replenishment instead of rigid Sprint batching.',
-      'Scrumban forces the Product Owner to reject all production bugs until the next release.',
-      'Scrumban replaces story points with financial dollar estimates.'
+      'Commit to fixed calendar dates for all 20 features and penalize developers if missed.',
+      'Structure the roadmap into "Now / Next / Later" horizons tied to measurable Key Results (OKRs) rather than hard calendar output dates.',
+      'Refuse to share any roadmap or feature plans with executives.',
+      'Delegate all roadmap decisions to an external consultant.'
     ],
     correctIndex: 1,
-    explanation: 'Scrumban allows teams to maintain Scrum cadence events while introducing Kanban pull systems and WIP limits, making it ideal for teams with continuous or unpredictable input streams.'
-  },
-
-  // Scaling Agile (SAFe, LeSS, Nexus)
-  {
-    id: 'q_scaling_1',
-    domain: 'scaling',
-    domainName: 'Scaling Agile',
-    scenario: 'In SAFe (Scaled Agile Framework), during Program Increment (PI) Planning, two Agile Release Train (ART) teams discover a critical cross-team API dependency that blocks their release.',
-    question: 'How is this cross-team dependency managed on the Program Board?',
-    options: [
-      'The teams ignore the dependency and resolve it after code deployment.',
-      'The dependency is visually mapped on the Program Board with string/connectors, and a plan is agreed upon during PI Planning breakout sessions.',
-      'The System Architect writes a 50-page spec document to mandate API specs.',
-      'PI Planning is aborted and teams revert to waterfall delivery.'
-    ],
-    correctIndex: 1,
-    explanation: 'In SAFe PI Planning, dependencies between teams are identified, discussed, and mapped visually on the ART Program Board to ensure alignment, target sprint resolution, and risk mitigation.'
-  },
-  {
-    id: 'q_scaling_2',
-    domain: 'scaling',
-    domainName: 'Scaling Agile',
-    scenario: 'In Large Scale Scrum (LeSS), multiple Scrum Teams work on a single Product Backlog.',
-    question: 'Who is accountable for managing the single Product Backlog in LeSS?',
-    options: [
-      'Each Scrum Team has its own individual Product Owner who operates independently.',
-      'One overall Product Owner owns the entire Product Backlog across all LeSS teams.',
-      'The Chief Executive Officer.',
-      'A committee of Scrum Masters.'
-    ],
-    correctIndex: 1,
-    explanation: 'In LeSS, there is only ONE Product Owner for the entire product who owns the single Product Backlog, ensuring single-point alignment while multiple teams pull items from it.'
+    explanation: 'Outcome-based roadmaps using "Now / Next / Later" horizons focus on solving customer problems and achieving measurable Key Results (OKRs) rather than locking into brittle long-term output commitments.'
   }
 ];
 
@@ -264,12 +306,6 @@ export const SCENARIO_ITEMS: ScenarioItem[] = [
         text: 'Tell the Developers to quietly build it after hours so nobody notices.',
         score: 10,
         isOptimal: false
-      },
-      {
-        id: 'opt_4',
-        text: 'Immediately cancel the Sprint and demand a full reset.',
-        score: 30,
-        isOptimal: false
       }
     ],
     expertGuidance: 'The Scrum Master protects the team from external disruptions while educating stakeholders on proper channels. The Product Owner manages Product Backlog items, and any mid-sprint scope change must not endanger the Sprint Goal.'
@@ -294,57 +330,33 @@ export const SCENARIO_ITEMS: ScenarioItem[] = [
         text: 'Deny all tech debt requests until all requested business features are delivered.',
         score: 25,
         isOptimal: false
-      },
-      {
-        id: 'opt_3',
-        text: 'Halt all feature development for 2 full months without consulting business stakeholders.',
-        score: 45,
-        isOptimal: false
-      },
-      {
-        id: 'opt_4',
-        text: 'Outsource the technical debt cleanup to an external offshore vendor without code review.',
-        score: 20,
-        isOptimal: false
       }
     ],
-    expertGuidance: 'Sustainable product velocity requires balancing short-term feature value with long-term architecture health. Allocating ongoing capacity or using WSJF (Risk Reduction / Technical Enablement value) aligns business & tech goals.'
+    expertGuidance: 'Sustainable product velocity requires balancing short-term feature value with long-term architecture health. Allocating ongoing capacity or using WSJF aligns business & tech goals.'
   },
   {
-    id: 'scen_sm_2',
-    targetRole: 'scrum-master',
-    title: 'Silent Daily Standups & Low Engagement',
-    framework: 'kanban',
-    complexity: 'Beginner',
-    description: 'The Daily Standup has turned into a boring 20-minute status report to the Scrum Master where developers simply state "Yesterday I worked on Jira 101, today Jira 102, no blockers."',
-    context: 'Team members are not listening to each other, cross-collaboration is low, and hidden blockers emerge late in the sprint.',
+    id: 'scen_pm_1',
+    targetRole: 'product-manager',
+    title: 'Pivoting Strategy Based on Product Analytics & Churn',
+    framework: 'product-strategy',
+    complexity: 'Advanced',
+    description: 'Q2 Product Analytics reveal a 25% user drop-off during user onboarding step 3, while user retention for completed onboarding is high (85%).',
+    context: 'Sales demands launching a brand new Enterprise Reporting module. How do you prioritize resources as Product Manager?',
     options: [
       {
         id: 'opt_1',
-        text: 'Shift standup focus from "reporting to SM" to "walking the board" (right-to-left) focusing on aging items, Sprint Goal progress, and how team members can assist each other.',
+        text: 'Focus product & UX engineering on optimizing the onboarding funnel to unlock leaky bucket revenue before expanding into new complex modules.',
         score: 100,
         isOptimal: true
       },
       {
         id: 'opt_2',
-        text: 'Require everyone to submit a 500-word written daily status report before 9 AM.',
-        score: 20,
-        isOptimal: false
-      },
-      {
-        id: 'opt_3',
-        text: 'Extend the standup to 45 minutes to give everyone more speaking time.',
-        score: 15,
-        isOptimal: false
-      },
-      {
-        id: 'opt_4',
-        text: 'Start penalizing team members who speak for less than 2 minutes.',
-        score: 10,
+        text: 'Ignore the onboarding drop-off and build the Enterprise Reporting module requested by Sales.',
+        score: 30,
         isOptimal: false
       }
     ],
-    expertGuidance: 'The Daily Scrum is for the Developers to inspect progress toward the Sprint Goal and adapt the Sprint Backlog. Walking the board from right-to-left focuses attention on finishing work and unblocking flow.'
+    expertGuidance: 'Product-Led Growth dictates fixing activation and onboarding friction first. High retention post-onboarding means improving activation will yield exponential growth compared to adding unvalidated features.'
   }
 ];
 
@@ -407,36 +419,6 @@ export const MOCK_JIRA_ISSUES: JiraIssue[] = [
     epic: 'EPIC-12: Checkout UX Modernization',
     created: '2026-08-08',
     cycleTimeDays: 3.5
-  },
-  {
-    id: 'issue_104',
-    key: 'PAYMENT-304',
-    summary: 'Webhook Event Handler for Failed Recurring Subscriptions',
-    issueType: 'Task',
-    status: 'To Do',
-    priority: 'High',
-    storyPoints: 3,
-    assignee: {
-      name: 'Samira Patel',
-      avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80'
-    },
-    epic: 'EPIC-10: Payment Gateway Upgrade',
-    created: '2026-08-14'
-  },
-  {
-    id: 'issue_105',
-    key: 'PAYMENT-305',
-    summary: 'Audit Transaction Log Retention and GDPR Compliance Data Purge',
-    issueType: 'Story',
-    status: 'To Do',
-    priority: 'Medium',
-    storyPoints: 5,
-    assignee: {
-      name: 'Alex Rivera',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'
-    },
-    epic: 'EPIC-15: Compliance & Security',
-    created: '2026-08-15'
   }
 ];
 
@@ -464,6 +446,7 @@ export const MOCK_CFD_DATA: CFDDataPoint[] = [
 ];
 
 export const AI_TOOL_PROMPTS: AIToolPrompt[] = [
+  // SM Tools
   {
     id: 'ai_retro_gen',
     name: 'AI Retrospective Facilitator',
@@ -480,6 +463,8 @@ export const AI_TOOL_PROMPTS: AIToolPrompt[] = [
     description: 'Applies 5 Whys and Cynefin framework analysis to unblock team dependencies, technical friction, or cross-department bottlenecks.',
     templateInput: 'QA testing environment was down for 3 days due to deployment script failure. Dev team couldn’t verify stories.'
   },
+
+  // PO Tools
   {
     id: 'ai_story_gherkin',
     name: 'AI User Story & Gherkin Generator',
@@ -496,12 +481,22 @@ export const AI_TOOL_PROMPTS: AIToolPrompt[] = [
     description: 'Calculates Weighted Shortest Job First (WSJF) & RICE score matrix for backlog items based on value, time criticality & effort.',
     templateInput: 'Feature A: Apple Pay Integration. Business Value: 9/10, Time Criticality: 8/10, Risk Reduction: 7/10, Job Size: 5 pts.'
   },
+
+  // PM Tools
   {
-    id: 'ai_sprint_goal',
-    name: 'AI Sprint Goal & OKR Aligner',
-    role: 'both',
-    category: 'Strategy',
-    description: 'Creates concise, objective-driven Sprint Goals linked directly to company OKRs and quarterly product roadmap metrics.',
-    templateInput: 'Q3 OKR: Increase checkout conversion by 15%. This sprint contains 4 payment gateway refactoring stories and 2 UX polish items.'
+    id: 'ai_pm_vision_strat',
+    name: 'AI Product Vision & Strategy Generator',
+    role: 'product-manager',
+    category: 'Product Strategy',
+    description: 'Synthesizes market research, customer problem statements, and target metrics into an inspiring Product Vision & Strategy canvas.',
+    templateInput: 'Building an enterprise B2B real-time payment reconciliation microservice for cross-border financial institutions.'
+  },
+  {
+    id: 'ai_pm_okr_roadmap',
+    name: 'AI OKR & Outcome Roadmap Aligner',
+    role: 'product-manager',
+    category: 'Strategy & Execution',
+    description: 'Maps quarterly business OKRs into outcome-based "Now / Next / Later" roadmap horizons with key result metrics.',
+    templateInput: 'Q3 Business Objective: Increase active user retention by 20% and reduce onboarding drop-off rate from 35% to 15%.'
   }
 ];

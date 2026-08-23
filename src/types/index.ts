@@ -1,44 +1,4 @@
-export type UserRole = 'scrum-master' | 'product-owner';
-
-export type SSOProvider = 'okta' | 'azure' | 'atlassian' | 'google' | 'custom-saml';
-
-export interface RegisteredUser {
-  id: string;
-  name: string;
-  email: string;
-  role: UserRole;
-  title: string;
-  organization: string;
-  avatar: string;
-  defaultProvider: SSOProvider;
-  mfaCode: string;
-  mfaMethod: 'totp' | 'sms' | 'authenticator-push';
-}
-
-export interface SSOSession {
-  isAuthenticated: boolean;
-  mfaVerified: boolean;
-  mfaMethod?: 'totp' | 'sms' | 'authenticator-push';
-  user: {
-    id: string;
-    name: string;
-    email: string;
-    role: UserRole;
-    avatar: string;
-    organization: string;
-    title: string;
-  };
-  provider: SSOProvider;
-  token: string;
-  expiresAt: string;
-  samlAssertion: {
-    issuer: string;
-    nameID: string;
-    sessionIndex: string;
-    authnInstant: string;
-    attributes: Record<string, string>;
-  };
-}
+export type UserRole = 'scrum-master' | 'product-owner' | 'product-manager';
 
 export interface SMCompetency {
   facilitation: number; // 0-100
@@ -58,7 +18,30 @@ export interface POCompetency {
   stakeholderMgmt: number;
 }
 
-export type FrameworkDomain = 'scrum' | 'agile' | 'kanban' | 'scrumban' | 'scaling';
+export interface PMCompetency {
+  productVision: number; // 0-100
+  marketDiscovery: number;
+  okrAlignment: number;
+  roadmapStrategy: number;
+  productAnalytics: number;
+  gtmExecution: number;
+}
+
+export type KnowledgeLevel = 'Basics' | 'Intermediate' | 'Advanced';
+
+export interface KnowledgeTopic {
+  id: string;
+  role: UserRole;
+  level: KnowledgeLevel;
+  title: string;
+  subtitle: string;
+  summary: string;
+  keyTakeaways: string[];
+  bestPractices: string[];
+  frameworkRef?: string;
+}
+
+export type FrameworkDomain = 'scrum' | 'agile' | 'kanban' | 'scrumban' | 'scaling' | 'product-strategy';
 
 export interface AssessmentQuestion {
   id: string;
@@ -81,7 +64,7 @@ export interface AssessmentResult {
 
 export interface ScenarioItem {
   id: string;
-  targetRole: UserRole | 'both';
+  targetRole: UserRole | 'all';
   title: string;
   framework: FrameworkDomain;
   complexity: 'Beginner' | 'Intermediate' | 'Advanced' | 'Master';
@@ -122,7 +105,7 @@ export interface JiraIssue {
   id: string;
   key: string;
   summary: string;
-  issueType: 'Story' | 'Bug' | 'Task' | 'Epic';
+  issueType: 'Story' | 'Bug' | 'Task' | 'Epic' | 'Initiative';
   status: 'To Do' | 'In Progress' | 'In Review' | 'Done';
   priority: 'Highest' | 'High' | 'Medium' | 'Low';
   storyPoints: number;
@@ -152,7 +135,7 @@ export interface CFDDataPoint {
 export interface AIToolPrompt {
   id: string;
   name: string;
-  role: UserRole | 'both';
+  role: UserRole | 'all';
   description: string;
   category: string;
   templateInput: string;

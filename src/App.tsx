@@ -1,11 +1,10 @@
 import React from 'react';
 import { AppProvider, useApp } from './context/AppContext';
-import { SSOLoginGate } from './components/sso/SSOLoginGate';
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
 import { SMDashboard } from './components/scrum-master/SMDashboard';
 import { PODashboard } from './components/product-owner/PODashboard';
-import { SSOPortal } from './components/sso/SSOPortal';
+import { PMDashboard } from './components/product-manager/PMDashboard';
 import { SelfAssessment } from './components/assessment/SelfAssessment';
 import { ScenarioArena } from './components/scenario-arena/ScenarioArena';
 import { AIToolsStudio } from './components/ai-studio/AIToolsStudio';
@@ -14,12 +13,16 @@ import { JiraHub } from './components/jira/JiraHub';
 const MainPortalView: React.FC = () => {
   const { activeTab, activeRole } = useApp();
 
+  const renderRoleDashboard = () => {
+    if (activeRole === 'scrum-master') return <SMDashboard />;
+    if (activeRole === 'product-owner') return <PODashboard />;
+    return <PMDashboard />;
+  };
+
   const renderTabContent = () => {
     switch (activeTab) {
       case 'dashboard':
-        return activeRole === 'scrum-master' ? <SMDashboard /> : <PODashboard />;
-      case 'sso':
-        return <SSOPortal />;
+        return renderRoleDashboard();
       case 'assessments':
         return <SelfAssessment />;
       case 'scenarios':
@@ -29,7 +32,7 @@ const MainPortalView: React.FC = () => {
       case 'jira':
         return <JiraHub />;
       default:
-        return activeRole === 'scrum-master' ? <SMDashboard /> : <PODashboard />;
+        return renderRoleDashboard();
     }
   };
 
@@ -46,21 +49,10 @@ const MainPortalView: React.FC = () => {
   );
 };
 
-const AppContent: React.FC = () => {
-  const { session } = useApp();
-
-  // The SSO & MFA gate is the FIRST page shown until authenticated
-  if (!session.isAuthenticated || !session.mfaVerified) {
-    return <SSOLoginGate />;
-  }
-
-  return <MainPortalView />;
-};
-
 export const App: React.FC = () => {
   return (
     <AppProvider>
-      <AppContent />
+      <MainPortalView />
     </AppProvider>
   );
 };

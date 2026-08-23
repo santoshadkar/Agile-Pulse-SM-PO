@@ -35,7 +35,7 @@ export const SelfAssessment: React.FC = () => {
     ? ASSESSMENT_QUESTIONS
     : ASSESSMENT_QUESTIONS.filter(q => q.domain === selectedDomainFilter);
 
-  const currentQ = filteredQuestions[currentQuestionIndex];
+  const currentQ = filteredQuestions[currentQuestionIndex] || ASSESSMENT_QUESTIONS[0];
 
   const handleOptionSelect = (questionId: string, optionIndex: number) => {
     if (userAnswers[questionId] !== undefined) return;
@@ -57,7 +57,8 @@ export const SelfAssessment: React.FC = () => {
       agile: 0,
       kanban: 0,
       scrumban: 0,
-      scaling: 0
+      scaling: 0,
+      'product-strategy': 0
     };
 
     const domainTotals: Record<FrameworkDomain, number> = {
@@ -65,7 +66,8 @@ export const SelfAssessment: React.FC = () => {
       agile: 0,
       kanban: 0,
       scrumban: 0,
-      scaling: 0
+      scaling: 0,
+      'product-strategy': 0
     };
 
     filteredQuestions.forEach(q => {
@@ -80,11 +82,12 @@ export const SelfAssessment: React.FC = () => {
       agile: domainTotals.agile ? Math.round((domainScores.agile / domainTotals.agile) * 100) : 90,
       kanban: domainTotals.kanban ? Math.round((domainScores.kanban / domainTotals.kanban) * 100) : 80,
       scrumban: domainTotals.scrumban ? Math.round((domainScores.scrumban / domainTotals.scrumban) * 100) : 85,
-      scaling: domainTotals.scaling ? Math.round((domainScores.scaling / domainTotals.scaling) * 100) : 75
+      scaling: domainTotals.scaling ? Math.round((domainScores.scaling / domainTotals.scaling) * 100) : 75,
+      'product-strategy': domainTotals['product-strategy'] ? Math.round((domainScores['product-strategy'] / domainTotals['product-strategy']) * 100) : 88
     };
 
     const overallPct = Math.round(
-      Object.values(finalDomainScores).reduce((a, b) => a + b, 0) / 5
+      Object.values(finalDomainScores).reduce((a, b) => a + b, 0) / 6
     );
 
     const passedDomains = Object.entries(finalDomainScores)
@@ -131,7 +134,8 @@ export const SelfAssessment: React.FC = () => {
     agile: { name: 'Agile Principles', color: 'text-emerald-400', desc: 'Agile Manifesto Values & Mindset' },
     kanban: { name: 'Kanban & Flow', color: 'text-purple-400', desc: 'WIP Limits, Bottlenecks & Lead/Cycle Time' },
     scrumban: { name: 'Scrumban Hybrid', color: 'text-amber-400', desc: 'Pull Systems, On-demand Replenishment' },
-    scaling: { name: 'Scaling Agile', color: 'text-pink-400', desc: 'SAFe 6.0, LeSS, Nexus & PI Planning' }
+    scaling: { name: 'Scaling Agile', color: 'text-pink-400', desc: 'SAFe 6.0, LeSS, Nexus & PI Planning' },
+    'product-strategy': { name: 'Product Strategy & PM', color: 'text-indigo-400', desc: 'Vision, Roadmapping, OKRs & Growth' }
   };
 
   return (
@@ -144,16 +148,16 @@ export const SelfAssessment: React.FC = () => {
               <Award className="w-7 h-7" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Agile & Scrum Self-Assessment Engine</h2>
+              <h2 className="text-xl font-bold text-white">Agile & Product Self-Assessment Engine</h2>
               <p className="text-xs text-slate-400 mt-1">
-                Evaluate knowledge across Scrum, Agile Manifesto, Kanban, Scrumban, & Scaling Frameworks (SAFe/LeSS)
+                Evaluate knowledge across Scrum, Agile Manifesto, Kanban, Scrumban, Scaling Frameworks & Product Strategy
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <span className="px-3 py-1 text-xs rounded-full bg-slate-900 text-amber-400 border border-amber-500/30 font-semibold">
-              5 Core Domains Included
+              6 Core Domains Included
             </span>
           </div>
         </div>
@@ -169,9 +173,9 @@ export const SelfAssessment: React.FC = () => {
               : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
           }`}
         >
-          All 5 Framework Domains
+          All 6 Framework Domains
         </button>
-        {(['scrum', 'agile', 'kanban', 'scrumban', 'scaling'] as FrameworkDomain[]).map(dom => (
+        {(['scrum', 'agile', 'kanban', 'scrumban', 'scaling', 'product-strategy'] as FrameworkDomain[]).map(dom => (
           <button
             key={dom}
             onClick={() => { setSelectedDomainFilter(dom); restartAssessment(); }}
@@ -192,8 +196,8 @@ export const SelfAssessment: React.FC = () => {
           {/* Header Progress */}
           <div className="flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
-              <span className={`font-bold ${domainLabels[currentQ.domain].color}`}>
-                [{domainLabels[currentQ.domain].name}]
+              <span className={`font-bold ${domainLabels[currentQ.domain]?.color || 'text-amber-400'}`}>
+                [{domainLabels[currentQ.domain]?.name || currentQ.domain}]
               </span>
               <span className="text-slate-400">Question {currentQuestionIndex + 1} of {filteredQuestions.length}</span>
             </div>
@@ -263,7 +267,7 @@ export const SelfAssessment: React.FC = () => {
             <div className="p-4 bg-cyan-950/30 rounded-xl border border-cyan-500/40 text-xs space-y-1.5 animate-fadeIn">
               <div className="font-bold text-cyan-300 flex items-center gap-1.5">
                 <BookOpen className="w-3.5 h-3.5" />
-                Agile Best Practice Explanation
+                Agile & Product Best Practice Explanation
               </div>
               <p className="text-slate-300 leading-relaxed">{currentQ.explanation}</p>
             </div>
@@ -288,7 +292,7 @@ export const SelfAssessment: React.FC = () => {
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
             <div>
               <span className="text-xs text-amber-400 font-semibold uppercase tracking-wider">ASSESSMENT COMPLETED</span>
-              <h3 className="text-2xl font-bold text-white mt-1">Your Agile Mastery Profile</h3>
+              <h3 className="text-2xl font-bold text-white mt-1">Your Agile & Product Mastery Profile</h3>
               <p className="text-xs text-slate-400">Scorecard registered for role: <span className="text-white capitalize">{activeRole}</span></p>
             </div>
 
@@ -310,7 +314,7 @@ export const SelfAssessment: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Domain Radar Chart */}
             <div className="p-4 bg-slate-900/60 rounded-xl border border-slate-800 space-y-2">
-              <h4 className="text-xs font-bold text-white text-center">5-Domain Knowledge Distribution</h4>
+              <h4 className="text-xs font-bold text-white text-center">6-Domain Knowledge Distribution</h4>
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <RadarChart cx="50%" cy="50%" outerRadius="80%" data={
@@ -321,7 +325,7 @@ export const SelfAssessment: React.FC = () => {
                     }))
                   }>
                     <PolarGrid stroke="#334155" />
-                    <PolarAngleAxis dataKey="domain" stroke="#94a3b8" tick={{ fill: '#cbd5e1', fontSize: 10 }} />
+                    <PolarAngleAxis dataKey="domain" stroke="#94a3b8" tick={{ fill: '#cbd5e1', fontSize: 9 }} />
                     <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#475569" />
                     <Radar name="Domain Scores" dataKey="score" stroke="#f59e0b" fill="#f59e0b" fillOpacity={0.4} />
                   </RadarChart>
@@ -339,8 +343,8 @@ export const SelfAssessment: React.FC = () => {
                   return (
                     <div key={key} className="p-3 bg-slate-900/80 rounded-xl border border-slate-800 flex items-center justify-between text-xs">
                       <div>
-                        <span className="font-semibold text-white block">{label.name}</span>
-                        <span className="text-[10px] text-slate-400">{label.desc}</span>
+                        <span className="font-semibold text-white block">{label?.name || key}</span>
+                        <span className="text-[10px] text-slate-400">{label?.desc || ''}</span>
                       </div>
                       <div className="text-right">
                         <span className={`font-bold ${score >= 75 ? 'text-emerald-400' : 'text-amber-400'}`}>
